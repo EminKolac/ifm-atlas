@@ -2,12 +2,13 @@ import {loadMap} from './terrain'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createIcons,Sun,Sunset,Moon,Info,Plus,Minus,Maximize,Tags,ChevronLeft,ChevronRight,Play,Pause,X,House,ScanLine,Layers,MapPinned} from 'lucide'
-import {city,sites} from './city'
+import {city} from './city'
+import {materials} from './facades'
 const $=s=>document.querySelector(s)
 const icons=()=>createIcons({icons:{Sun,Sunset,Moon,Info,Plus,Minus,Maximize,Tags,ChevronLeft,ChevronRight,Play,Pause,X,House,ScanLine,Layers,MapPinned}})
 icons()
 for(const b of document.querySelectorAll('button'))b.title=b.ariaLabel
-$('#info').onclick=()=>$('dialog').showModal()
+$('#info').onclick=()=>$('#about').showModal()
 async function start(){
  const planCam=new T.OrthographicCamera(-1,1,1,-1,1,4000)
  let planZoom=1
@@ -33,7 +34,26 @@ async function start(){
  c+=vec3(.39,.25,.11)*(exp(-s*5.)+1.-smoothstep(.016,.018,s))*(1.-night)*(1.-day);
  gl_FragColor=vec4(c,1.);}`
  })))
- const map=await loadMap(),targets=city(scene,map,uni)
+ const map=await loadMap()
+ await materials(uni)
+ const pickTower=city(scene,map,uni)
+ const sites=map.towers.map(t=>[t.short,t.x,t.z,t.h,t.name,t.h.toLocaleString('tr-TR')+' m',t.note])
+ const credit=(key,anchor)=>{
+  const [author,file,date]=map.photos[key]
+  anchor.textContent=author+' · '+date+' · '+(key==='west'?'CC0':'CC BY-SA 4.0')+' ↗'
+  anchor.href='https://commons.wikimedia.org/wiki/File:'+file
+ }
+ function showPhoto(key){
+  $('#original').src='./photos/'+key+'.jpg'
+  credit(key,$('#byline'))
+  $('#original').alt=map.photos[key][1].replaceAll('_',' ')
+  $('#photolist').value=key
+  if(!$('#photo').open)$('#photo').showModal()
+ }
+ $('#photolist').onchange=e=>showPhoto(e.target.value)
+ $('#picture').onclick=()=>{tour(false);showPhoto(map.towers[index-1]?.photo||'west')}
+ $('#photo').onclose=()=>$('#picture').focus()
+
  const pins=sites.map(([name,x,z,h],i)=>{
   let el=document.createElement('button');el.className='pin glass';el.textContent=name;el.onclick=()=>select(i+1)
   $('#view').append(el)
@@ -43,6 +63,7 @@ async function start(){
  const dots=titles.map((title,i)=>{
   const b=document.createElement('button');b.title=b.ariaLabel=title;b.onclick=()=>select(i);$('#dots').append(b);return b
  })
+ let documentary=true
  let planMode=false,index=0,labels=true,motion,timer,frame,ratio=1,last=0,slow=0
  const mobile=()=>innerWidth<721
  const vector=(r,a,e)=>new T.Vector3().setFromSphericalCoords(r,Math.PI/2-e,a)
@@ -84,13 +105,22 @@ async function start(){
   }else renderer.render(scene,cam)
   $('#north svg').style.transform='rotate('+(planMode?(innerWidth<innerHeight?Math.PI/4:-Math.PI/4):-controls.getAzimuthalAngle())+'rad)'
   const placed=[]
+  // Photo marks use original image coordinates. 3D marks use projected roof centres.
+  const west=[[490,145],[672,175],[572,198],[731,211]]
+  const shot=$('#scenePhoto img')
+  shot.classList.toggle('wide',shot.naturalWidth/shot.naturalHeight>innerWidth/innerHeight)
+  const rect=shot.getBoundingClientRect()
   for(const {el,p} of pins){
    let a=p.clone().project(cam),x=(1+a.x)*innerWidth/2,y=(1-a.y)*innerHeight/2
-   const gap=mobile()?92:124
+   const i=pins.findIndex(a=>a.el===el)
+   if(documentary&&west[i]){
+    x=rect.x+rect.width*west[i][0]/960;y=rect.y+rect.height*west[i][1]/719
+   }
+   const gap=mobile()?95:120
    let lift=0
    while(lift<180&&placed.some(([u,v])=>Math.abs(x-u)<gap&&Math.abs(y-lift-v)<46))lift+=49
    el.style.setProperty('--lift',lift+'px')
-   el.hidden=planMode||!labels||index!==0||a.z>1||x<48||x>innerWidth-48||y-lift<125||y>innerHeight-60||lift>=180
+   el.hidden=(documentary&&!west[i])||(!documentary&&(i===4||i===6)&&placed.some(([u,v])=>Math.abs(x-u)<65&&v<y))||planMode||!labels||index!==0||a.z>1||x<48||x>innerWidth-48||y-lift<125||y>innerHeight-60||lift>=180
    if(!el.hidden){el.style.left=x+'px';el.style.top=y+'px';placed.push([x,y-lift])}
   }
  }
@@ -102,18 +132,33 @@ async function start(){
  }
  function select(i,automatic=false,instant=false){
   if(!automatic)tour(false)
-  planMode=false;controls.enabled=true
+  planMode=false;controls.enabled=!documentary
   $('#plan').ariaPressed='false'
   $('#plan span').textContent='Vaziyet planı'
-  $('#readout').hidden=true
+  $('#readout').hidden=true;$('#picture').hidden=false
   index=(i+titles.length)%titles.length
   const s=sites[index-1],small=mobile()
   const to=s?new T.Vector3(s[1],s[3]*.49,s[2]):new T.Vector3(75,small?130:166,-28)
-  const offset=s?vector(s[3]*(small?2.36:1.88),[.9,-1.65,-.47,1.33][index-1],.25):vector(small?1080:830,-.64,.218)
-  fly(to,to.clone().add(offset),instant)
+  const offset=s?vector(s[3]*(small?2.36:1.88),map.towers[index-1].az,.25):vector(small?1080:830,-.64,.218)
+  fly(to,to.clone().add(offset),instant||documentary)
+  const key=map.towers[index-1]?.photo||'west'
+  const img=$('#scenePhoto img')
+  img.onload=invalidate
+  if(documentary){
+   img.src="./photos/"+key+".jpg"
+   img.parentElement.classList.toggle('selected',!!s)
+   img.parentElement.style.setProperty('--plate','url("'+img.src+'")')
+  }
+  img.alt=titles[index]
+  img.style.setProperty('--focus',(['68%','50%','84%','26%','25%','10%','50%','81%'])[index])
+  credit(key,$('#attribution'))
   $('h1').textContent=titles[index]
-  $('#eyebrow').textContent=s?s[5]:'İstanbul · Türkiye'
+  $('#eyebrow').textContent=s?s[5]:(documentary?'İstanbul · Batı görünümü':'3B görselleştirme · İstanbul')
   $('#detail').textContent=s?s[6]:''
+  $('#heightSource').hidden=!s
+  if(s)$('#heightSource').href='https://www.skyscrapercenter.com/building/'+map.towers[index-1].link
+  $('#picture img').src='./photos/'+(map.towers[index-1]?.photo||'west')+'.jpg'
+  $('#picture span').textContent=s?'Cephe fotoğrafı':'Fotoğraf arşivi'
   $('#home').hidden=!index
   dots.forEach((b,j)=>b.classList.toggle('active',j===index))
  }
@@ -121,7 +166,17 @@ async function start(){
   clearInterval(timer);timer=on?setInterval(()=>select(index+1,true),6000):null
   $('#play').innerHTML=on?'<i data-lucide="pause"></i> Durdur':'<i data-lucide="play"></i> Tura başla';icons()
  }
+ function mode(on){
+  documentary=on
+  document.body.classList.toggle('documentary',on)
+  $('#photos').ariaPressed=String(on);$('#model').ariaPressed=String(!on)
+  if(on&&uni.evidence.value)$('#evidence').click()
+  select(index,false,true)
+ }
+ $('#model').onclick=()=>mode(false)
+ $('#photos').onclick=()=>mode(true)
  $('#plan').onclick=()=>{
+  if(documentary)mode(false)
   const open=!planMode
   select(0,false,open)
   if(!open)return
@@ -131,7 +186,7 @@ async function start(){
   invalidate()
   $('#eyebrow').textContent='SP Architects · Yerleşim'
   $('h1').textContent='Kampüs planı'
-  $('#readout').hidden=false
+  $('#readout').hidden=false;$('#picture').hidden=true
   $('#readout').textContent='Yüzey verisi için haritada bir noktaya dokun.'
  }
  $('#play').onclick=()=>{tour(!timer);if(timer)select(index+1,true)}
@@ -162,34 +217,35 @@ async function start(){
    if(!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),p)||Math.max(Math.abs(p.x),Math.abs(p.z))>1999)return
    const height=map.dem[(80+Math.round(p.z/25))*161+80+Math.round(p.x/25)]/10
    const ndvi=map.cover[(200+Math.round(p.z/10))*401+200+Math.round(p.x/10)]/255
-   $('#readout').textContent=(41.001-p.z/111060).toFixed(5)+'° K · '+(29.109+p.x/84135).toFixed(5)+'° D · DSM '+height.toFixed(1)+' m · NDVI '+ndvi.toFixed(2)
+   function contains(poly){
+    let inside=false
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+     const [x,z]=poly[i],[u,v]=poly[j]
+     if((z>p.z)!==(v>p.z)&&p.x<(u-x)*(p.z-z)/(v-z)+x)inside=!inside
+    }
+    return inside
+   }
+   const block=map.blocks.find(b=>contains(b[2]))
+   let detail=''
+   if(block){
+    const [id,h,,levels]=block,t=map.towers.find(t=>t.osm===id)
+    detail=(t?t.short+' · '+t.h+' m':'OSM '+id+' · '+(h?h+' m':(Number(levels)>0?levels+' kat · ':'')+'yükseklik kaydı yok'))+' | '
+   }else if(map.context.some(b=>contains(b[1])))detail='Microsoft · yükseklik kaydı yok | '
+   $('#readout').textContent=detail+(41.001-p.z/111060).toFixed(5)+'° K · '+(29.109+p.x/84135).toFixed(5)+'° D · DSM '+height.toFixed(1)+' m · NDVI '+ndvi.toFixed(2)
    return
   }
-  let best=Infinity,hit
-  for(let [x,z,h,id] of targets){
-   let p=ray.ray.intersectBox(new T.Box3(new T.Vector3(x-23,0,z-23),new T.Vector3(x+23,h,z+23)),new T.Vector3())
-   if(p&&p.distanceTo(cam.position)<best){best=p.distanceTo(cam.position);hit=id}
-  }
-  if(hit!=null)select(hit+1)
+  const hit=pickTower(ray)
+  if(hit>=0)select(hit+1)
  }
  const cams=await (await fetch('./cameras.json')).json()
  let compare=false
  const photoCam=new T.PerspectiveCamera(38,1,1,9000)
- const refs={
-  ziraat:['Hello40339','IFC_towers_of_Istanbul.jpg','CC BY-SA 4.0'],
-  vakif:['Hello40339','Vakıf_Bank_Headquarters_Tower.jpg','CC BY-SA 4.0'],
-  south:['Hello40339','Istanbul_Finance_Center_skyscraper_area.jpg','CC BY-SA 4.0'],
-  west:['Acode37','IFM_Görsel.jpg','CC0'],
-  north:['Ail Subway','Finans_Merkezi.jpg','CC BY-SA 4.0']
- }
  function match(){
   const key=$('#angle').value,{size:[w,h],camera:[x,y,z,a,t,f,shift]}=cams[key]
-  const [author,file,license]=refs[key]
+  credit(key,$("#credit"))
   const scale=Math.min((innerWidth-24)/w,(innerHeight-162)/h)
   Object.assign($('#match').style,{width:w*scale+'px',height:h*scale+'px'})
   $('#reference').src='./photos/'+key+'.jpg'
-  $('#credit').textContent=author+' · '+license+' ↗'
-  $('#credit').href='https://commons.wikimedia.org/wiki/File:'+file
   photoCam.position.set(x,y,z)
   photoCam.lookAt(x-Math.sin(a)*Math.cos(t),y+Math.sin(t),z-Math.cos(a)*Math.cos(t))
   photoCam.fov=2*Math.atan(h/(2*f))*180/Math.PI
@@ -200,10 +256,10 @@ async function start(){
  $('#angle').onchange=match
  $('#slider').oninput=e=>$('#match').style.setProperty('--split',e.target.value+'%')
  function toggleCompare(on){
-  compare=on;motion=null;tour(false);controls.enabled=!on&&!planMode
+  compare=on;motion=null;tour(false);controls.enabled=!on&&!planMode&&!documentary
   document.body.classList.toggle('compare',on)
   if(on){
-   $('#angle').value=['south','north','ziraat','south','vakif'][index]
+   $('#angle').value=map.towers[index-1]?.camera||'south'
    if(uni.evidence.value)$('#evidence').click()
    match()
   }
@@ -217,11 +273,11 @@ async function start(){
   $('#evidence').ariaPressed=String(!!uni.evidence.value)
   invalidate()
  }
- window.onkeydown=e=>{if(compare){if(e.key==='Escape')toggleCompare(false);return}if(!$('dialog').open){if(e.key==='ArrowRight')select(index+1);if(e.key==='ArrowLeft')select(index-1);if(e.key==='Escape')select(0)}}
+ window.onkeydown=e=>{if(compare){if(e.key==='Escape')toggleCompare(false);return}if(!document.querySelector('dialog[open]')){if(e.key==='ArrowRight')select(index+1);if(e.key==='ArrowLeft')select(index-1);if(e.key==='Escape')select(0)}}
  window.onresize=()=>{
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
   ratio=Math.min(devicePixelRatio,1.65);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);if(compare)match();invalidate()
  }
- window.onresize();select(0,false,true);$('#loading').hidden=true
+ window.onresize();mode(!new URLSearchParams(location.search).has('model'));$('#loading').hidden=true
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='3B görünüm açılamadı. WebGL 2 desteğini ve bağlantınızı kontrol edin.'})

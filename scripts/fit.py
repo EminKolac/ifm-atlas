@@ -2,7 +2,13 @@
 import numpy as np
 from scipy.optimize import least_squares
 import json
-P=np.array([[142,354,-106],[-36,219,12],[-24,193,-74],[51,208,104],[197,156,-29],[159,221,121],[215,152,71]],float)
+records=json.load(open('public/towers.json'))
+footprints={i:np.array(p) for i,_,p,*_ in json.load(open('public/map.json'))['blocks']}
+def anchor(t):
+ points=footprints[t['osm']]
+ x,z=(points.max(0)+points.min(0))/2
+ return x,t['h'],z
+P=np.array([anchor(t) for t in records])
 def project(params,p):
  x,y,z,az,tilt,f,shift=params
  v=p-[x,y,z]
@@ -14,9 +20,30 @@ def fit(name,sz,guess,points):
  p=np.array([P[i] if type(i)==int else i for i in points])
  xy=np.array(list(points.values()))
  def residual(params):return (project(params,p)+np.array(sz)/2-xy).flatten()
- q=least_squares(residual,guess+[0],bounds=([-2000,60 if name=="west" else 6,-2000,-4,-1,350,-450],[2000,150 if name=="west" else 20,2000,4,1,3000,450]),loss='soft_l1',f_scale=15)
- print(name,q.x.round(3),np.round(np.linalg.norm(residual(q.x).reshape(-1,2),axis=1),1))
- return dict(size=sz,camera=list(q.x),marks=xy.tolist(),xyz=p.tolist())
+ if name=='west':
+  # EXIF: 24 mm equivalent field of view based on diagonal of the 35mm frame.
+  fixed=[(29.102573-29.109)*84135,118.978-83.9,(41.001-41.003549)*111060]
+  def pack(v):return np.array(fixed+[v[0],v[1],24*np.hypot(*sz)/np.hypot(36,24),v[2]])
+  camera=pack(least_squares(lambda v:residual(pack(v)),[-1.9,.1,0],bounds=([-3,-1,-300],[-1,1,300])).x)
+ else:
+  # Relative eye elevations above the local smoothed DSM. Camera height is a fit variable.
+  grid=np.fromfile('public/dem.bin',dtype='<i2').reshape(161,161)/10
+  from scipy.ndimage import map_coordinates
+  def place(v):
+   v=np.array(v)
+   v[1]+=max(0.,map_coordinates(grid,[[80+v[2]/25],[80+v[0]/25]],order=1)[0]-83.9)
+   return v
+  def radial(v):
+   errors=residual(place(v)).reshape(-1,2)
+   distance=np.linalg.norm(errors,axis=1)
+   core=errors/(1+distance[:,None]**2/100)**.25
+   # A pure robust loss can leave an entire secondary tower misaligned.
+   # Penalise deviations beyond one eighth of the frame width.
+   return np.r_[core.ravel(),np.maximum(0,distance-sz[0]/8)]
+  camera=place(least_squares(radial,guess+[0],bounds=([-2000,1,-2000,-4,-1,350,-450],[2000,20,2000,4,1,3000,450])).x)
+ dist=np.linalg.norm(residual(camera).reshape(-1,2),axis=1)
+ print(name, 'rms, peak', np.round([np.mean(dist**2)**.5,dist.max()],1))
+ return dict(size=sz,camera=list(camera),marks=xy.tolist(),xyz=p.tolist(),errors=dist.round(2).tolist())
 cams={}
 cams['south']=fit('south',[960,1280],[0,8,400,-.22,.32,960],{1:[130,430],3:[307,303],0:[498,346],5:[679,289],6:[852,581],(51,0,104):[325,968],(159,25,121):[683,851]})
 cams['west']=fit('west',[960,719],[-580,100,-180,-1.85,.04,850],{0:[490,80],1:[670,150],2:[573,172],3:[730,187],(-36,0,12):[662,408],(-24,0,-74):[575,393]})

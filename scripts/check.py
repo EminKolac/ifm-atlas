@@ -25,3 +25,14 @@ for name,row in read('cameras').items():
  print(name,len(dist),round(np.median(dist),1),round(max(dist),1))
  assert (p/'photos'/(name+'.jpg')).is_file()
 print('total',len(errors),np.median(errors),max(errors))
+assert len(errors)==32 and np.median(errors)<16 and max(errors)<125
+assert (p/'reflectance.bin').stat().st_size==401*401*4
+blocks={b[0]:b for b in read('map')['blocks']}
+assert sum(h>0 for _,h,*_ in blocks.values())==45
+assert sum(not h and bool(l) and l.isnumeric() and int(l)>0 for _,h,_,l in blocks.values())==107
+assert not any(h for h,_ in read('context'))
+assert len(set(t['osm'] for t in read('towers')))==7
+for t in read('towers'):
+ assert t['osm'] in blocks and t['link'] and t['photo'] in read('photos')
+for key in read('photos'):
+ assert (p/'photos'/(key+'.jpg')).read_bytes()[:2]==b'\xff\xd8'

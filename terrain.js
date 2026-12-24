@@ -5,7 +5,7 @@ export async function loadMap(){
   if(!res.ok)throw Error(name)
   return Type?new Type(await res.arrayBuffer()):res.json()
  }
- const [map,dem,cover,trees,context,plan]=await Promise.all([read('map.json'),read('dem.bin',Int16Array),read('cover.bin',Uint8Array),read('canopy.json'),read('context.json'),read('plan.json')])
+ const [map,dem,cover,context,plan,towers,photos,reflectance]=await Promise.all([read('map.json'),read('dem.bin',Int16Array),read('cover.bin',Uint8Array),read('context.json'),read('plan.json'),read('towers.json'),read('photos.json'),read('reflectance.bin',Uint8Array)])
  function elevation(x,z){
   const a=Math.min(159.999,Math.max(0,80+x/25)),b=Math.min(159.999,Math.max(0,80+z/25))
   const i=Math.floor(a)+161*Math.floor(b),s=a%1,t=b%1
@@ -15,5 +15,9 @@ export async function loadMap(){
   let f=Math.max(0,Math.min(1,Math.max(Math.abs(u)-310,Math.abs(v+75)-133)/70))
   return (y-83.9)*f*f*(3-2*f)
  }
- return {...map,dem,trees,context,plan,elevation,cover}
+ for(const t of towers){
+  const p=map.blocks.find(([id])=>t.osm===id)[2]
+  ;[t.x,t.z]=[0,1].map(i=>(Math.min(...p.map(a=>a[i]))+Math.max(...p.map(a=>a[i])))/2)
+ }
+ return {...map,dem,context,plan,elevation,cover,towers,photos,reflectance}
 }

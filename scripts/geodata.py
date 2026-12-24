@@ -21,11 +21,15 @@ print('DEM min/centre/max',dem.min(),dem[80,80],dem.max())
 np.round(dem*10).astype('<i2').tofile('public/dem.bin')
 x,z=np.meshgrid(*[np.arange(-2000,2001,10)]*2)
 red,nir=[sample(b,x,z)-1000 for b in ('B04','B08')]
+# Store linear surface reflectance as 8-bit RGBA with a fixed 0–0.4 display range.
+channels=[red,sample('B03',x,z)-1000,sample('B02',x,z)-1000]
+rgb=np.clip(np.stack(channels,axis=-1)/4000,0,1)
+np.round(np.dstack((rgb,np.ones_like(red)))*255).astype('uint8').tofile('public/reflectance.bin')
 ndvi=np.clip((nir-red)/np.maximum(1,nir+red),0,1)
 np.round(ndvi*255).astype('uint8').tofile('public/cover.bin')
 # Reject canopy peaks on buildings, roads and spectrally non-vegetated cells.
 blocks=[Polygon(b[2]).buffer(0) for b in m['blocks']]
-occupied=STRtree(blocks+[LineString(p).buffer(w/2) for w,_,p in m['roads']])
+occupied=STRtree(blocks+[LineString(p).buffer(w/2) for _,_,p,w in m['roads']])
 with rio.open(base/'chm.tif') as src:
  a=src.read(1)
  rr,cc=np.where((a==maximum_filter(a,size=9))&(a>=3))
@@ -54,4 +58,4 @@ with gzip.open(base/'ms.gz') as f:
   ms.append([round(max(0,obj['properties']['height'])),pts])
 print('MS',len(ms),'heights',sum(h>0 for h,p in ms))
 json.dump(ms,open('public/context.json','w'),separators=(',',':'))
-print('OSM heights',sum(h>0 for _,h,_ in m['blocks']))
+print('OSM heights',sum(h>0 for _,h,*_ in m['blocks']))

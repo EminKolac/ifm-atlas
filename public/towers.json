@@ -1,0 +1,9 @@
+[
+ {"name":"TCMB Kulesi","short":"Merkez Bankası","osm":1238012472,"h":353.9,"link":"central-bank-of-the-republic-of-turkiye/41146","photo":"merkez","camera":"north","az":1.8,"note":"Anten, basamaklı taç ve üst katların yatay cam bantları 2026 tarihli yakın çekimde görülüyor."},
+ {"name":"Ziraat Kulesi I","short":"Ziraat I","osm":1132948418,"h":219.2,"link":"ziraat-tower-i/30597","photo":"ikiz","camera":"ziraat","az":-1.6,"note":"Güneydeki yüksek kule. Batı cephesinde kıvrımlı köşeleri ve iki kanadın birleştiği düşey hattı izleyebilirsin."},
+ {"name":"Ziraat Kulesi II","short":"Ziraat II","osm":1132948419,"h":193.5,"link":"ziraat-tower-ii/30678","photo":"ziraat","camera":"west","az":-2.35,"note":"Kuzeydeki kısa kule. İki kulenin üst kenarları ve ortak avlu batı fotoğrafında birlikte görülüyor."},
+ {"name":"Halkbank Kulesi A","short":"Halkbank A","osm":883278828,"h":208,"link":"halk-bank-headquarters-tower-1/42304","photo":"south","camera":"south","az":-0.38,"note":"Güneydeki ana kule. Açık renkli taş çerçevenin içindeki mavi cam yüzeyi dört koyu yatay bant bölüyor."},
+ {"name":"Halkbank Kulesi B","short":"Halkbank B","osm":922036232,"h":156,"link":"halk-bank-headquarters-tower-2/42305","photo":"north","camera":"north","az":2.4,"note":"Kuzeydoğu fotoğrafında TCMB’nin solunda. Cam kat grupları ve düşey taş çerçeve aynı karede görülüyor."},
+ {"name":"VakıfBank Kulesi I","short":"VakıfBank I","osm":922036225,"h":221.3,"link":"vakif-bank-headquarters-tower-1/42302","photo":"vakif","camera":"vakif","az":0.26,"note":"İki kulenin güneybatıdaki yüksek üyesi. Orta bölümde daralan cephe ve çapraz hatlar yakın çekimde belirgin."},
+ {"name":"VakıfBank Kulesi II","short":"VakıfBank II","osm":922036226,"h":151.6,"link":"vakif-bank-headquarters-tower-2/42303","photo":"dogu","camera":"south","az":1.48,"note":"Kuzeydoğudaki kısa kule. Yakın çekimde sağda görünüyor. Tabanının bir bölümü öndeki yapılarla örtülü."}
+]
