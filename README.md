@@ -2,6 +2,8 @@
 
 [İstanbul Finans Merkezi’ni 3B keşfet](https://eminkolac.github.io/ifm-atlas/?model=1) · [Fotoğraf turu](https://eminkolac.github.io/ifm-atlas/?photo=1) · [V4 karşılaştırması](docs/v4.md)
 
+[Google Earth için KML](https://eminkolac.github.io/ifm-atlas/ifm.kml) · [GeoJSON](https://eminkolac.github.io/ifm-atlas/ifm.geojson) · [Overture ve harita kaynakları](docs/geodata.md)
+
 ![Kampüs panoraması](public/preview.jpg)
 
 Bağımsız bir mimari görselleştirme. Açılışta 3B model gösterilir. Fotoğraf düğmesiyle gerçek batı fotoğrafına geçin. Modelde sürükleyin, tekerlek veya iki parmakla yaklaşın. On beş yapıdan birini seçin veya otomatik turu başlatın. Yön tuşları görünümü değiştirir.

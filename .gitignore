@@ -4,3 +4,6 @@ dist/
 
 public/atlas.glb
 public/offices.json
+
+public/ifm.kml
+public/ifm.geojson

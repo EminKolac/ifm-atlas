@@ -1,3 +1,4 @@
+import {exportEarth} from "./earth.mjs"
 import {Document,NodeIO} from '@gltf-transform/core'
 import {EXTMeshoptCompression} from '@gltf-transform/extensions'
 import {MeshoptEncoder,MeshoptDecoder} from 'meshoptimizer'
@@ -43,3 +44,4 @@ assert(bytes.length<plain.length)
 console.log({vertices:tower.length,triangles:indices.length/3,plain:plain.length,meshopt:bytes.length})
 await writeFile('public/atlas.glb',bytes)
 await writeFile('public/offices.json',JSON.stringify(offices))
+await exportEarth(map,offices)
