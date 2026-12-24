@@ -1,3 +1,4 @@
+import {viewerCameras} from '../photo-camera.js'
 // Cross-sections of final GLB triangles, in the native 960px calibration
 // frame. Null marks are obscured edges. Never silently omit projected misses.
 import {readFile} from 'node:fs/promises'
@@ -33,7 +34,7 @@ if(!external&&process.env.ATLAS_FACES){
 }
 // Same merge order as the viewer, including the replacement of vakif.
 // Keep the historical cameras in the default benchmark.
-if(viewer)Object.assign(cameras,await json('public/east.json'),await json('public/vakif26.json'),await json('public/vakif-views.json'))
+if(viewer)Object.assign(cameras,...await Promise.all(viewerCameras.slice(1).map(name=>json('public/'+name+'.json'))))
 const all=[]
 for(const [key,marks] of Object.entries(rows)){
  const {size:[w,h],camera:[x,y,z,az,t,f,s,roll=0,ratio=1,shift=0]}=cameras[key]

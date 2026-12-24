@@ -1,6 +1,6 @@
 import {wings} from './model/banks/halk-podium'
 import {bases,baseLevels,sitePoint} from './model/banks/vakif-podium'
-import {alignPhoto} from './photo-camera'
+import {alignPhoto,viewerCameras} from './photo-camera'
 import {decks,deckAt,section} from './model/bridges'
 import {records} from './register'
 import {canopy} from './canopy'
@@ -363,7 +363,11 @@ async function start(){
    if(deck)inspectBridge(deck)
   }else if(hit>=0)select(hit+1)
  }
- const cams=Object.assign({},...await Promise.all(['cameras','east','vakif26','vakif-views'].map(async name=>(await fetch('./'+name+'.json')).json())))
+ const cameraFiles=await Promise.all(viewerCameras.map(async name=>(await fetch('./'+name+'.json')).json()))
+ // Use exactly the original observations for the same levels as pack.mjs.
+ const construction=Object.assign({},cameraFiles[0],cameraFiles[1])
+ const cams=Object.assign({},...cameraFiles)
+ for(const key of ['east','ziraat'])cams[key+'-original']={...construction[key],photo:key}
  const closeups=await (await fetch('./full-frame.json')).json()
  for(const [name,view] of Object.entries(closeups))cams[name+'-base']=view
  let compare=false
@@ -371,7 +375,7 @@ async function start(){
  function match(){
   const id=$('#angle').value,view=cams[id],{size:[w,h]}=view
   const key=view.photo||id
-  $('#alignment').textContent=view.photo?'Deneysel · eksen ölçekleri farklı':'Yaklaşık kamera eşleşmesi'
+  $('#alignment').textContent=id.endsWith('-original')?'İlk kamera · baza ve kat hizası':view.photo?'Deneysel · eksen ölçekleri farklı':'Yaklaşık kamera eşleşmesi'
   credit(key,$("#credit"))
   const scale=Math.min((innerWidth-24)/w,(innerHeight-162)/h)
   Object.assign($('#match').style,{width:w*scale+'px',height:h*scale+'px'})
@@ -405,7 +409,7 @@ async function start(){
   ratio=Math.min(devicePixelRatio,1.65);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);if(compare)match();invalidate()
  }
  function showWing(i,j){
-  const {ring,roof}=wings(map,i,cams)[j]
+  const {ring,roof}=wings(map,i,construction)[j]
   const [a,b]=i===4?[ring[2],ring[3]]:[ring[0],ring[1]]
   const target=new T.Vector3((a[0]+b[0])/2,roof*.54,(a[1]+b[1])/2)
   const angle=i===4?1.92:j===0?-1.69:-.21
@@ -419,7 +423,7 @@ async function start(){
   const [l,,r,b]=bases[i-5].deck
   tour(false);motion=null
   const [x,z]=sitePoint([mobile()?(i===5?302:840):(l+r)/2,b],map.plan.transform)
-  const [slab,roof]=baseLevels(i,map.plan.transform,cams)
+  const [slab,roof]=baseLevels(i,map.plan.transform,construction)
   const target=new T.Vector3(x,slab,z)
   const eye=target.clone().add(vector(mobile()?152:123,i===5?.28:1.14,.13))
   select(i+1,false,true)

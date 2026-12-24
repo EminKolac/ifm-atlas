@@ -1,3 +1,5 @@
+// Later entries override the original construction cameras for display only.
+export const viewerCameras=['cameras','east','vakif26','vakif-views','viewer-fit']
 // Optional roll about the optical axis. Only the supplementary full-frame
 // registration has separate horizontal and vertical projection scales.
 export function alignPhoto(cam,{size:[w,h],camera:[x,y,z,a,t,f,shift,roll=0,ratio=1,offset=0]}){

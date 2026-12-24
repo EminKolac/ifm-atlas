@@ -50,6 +50,8 @@ if(viewer){
  }
  const common=list=>list.filter(o=>o.key!=='dogu'&&o.key!=='vakif26')
  assert.equal(common(local).length,111)
+ const paired=list=>list.filter((_,i)=>local[i].projected!=null&&other[i].projected!=null)
+ console.log('İki modelde de kesişenler',score(paired(local)),score(paired(other)))
  console.log('Ortak 111 · güncel kameralar',score(common(local)),score(common(other)))
  assert.equal(new Set(local.map(o=>[o.key,o.tower,o.side,o.row].join('/'))).size,138)
 }
