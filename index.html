@@ -1,0 +1,15 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>İFM Atlas · İstanbul Finans Merkezi</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<div id="view"></div>
+<div id="loading">Kampüs hazırlanıyor…</div>
+<header><div class="brand"><svg viewBox="0 0 38 40" fill="currentColor"><path d="M0 14 8 9v28H0zm11-6 8-6v35h-8zm11-6 7 6v29h-7zm10 10 6 5v20h-6z"/></svg><strong>İFM</strong><span>İstanbul Finans Merkezi</span></div>
+<div class="row"><div class="glass row" id="time"><button aria-label="Gündüz" data-l="day"><i data-lucide="sun"></i></button><button aria-label="Gün batımı" data-l="dusk" class="on"><i data-lucide="sunset"></i></button><button aria-label="Gece" data-l="night"><i data-lucide="moon"></i></button></div><button id="info" class="glass" aria-label="Proje hakkında"><i data-lucide="info"></i></button></div></header>
+<aside><button id="north" aria-label="Kuzeye dön" class="glass"><span>K</span><svg viewBox="0 0 20 26"><path fill="#ffd69c" d="M10 1 17 22 10 18 3 22Z"/><path fill="#b08060" d="M10 1v17l7 4Z"/></svg></button>
+<div class="glass"><button id="plus" aria-label="Yaklaş"><i data-lucide="plus"></i></button><button id="minus" aria-label="Uzaklaş"><i data-lucide="minus"></i></button></div>
+<button id="labels" class="glass" aria-label="Bina etiketleri" aria-pressed="true"><i data-lucide="tags"></i></button>
+<button id="full" class="glass" aria-label="Tam ekran"><i data-lucide="maximize"></i></button></aside>
+<section><div id="eyebrow"></div><h1></h1><p id="detail"></p>
+<div class="row nav"><button id="prev" class="glass" aria-label="Önceki görünüm"><i data-lucide="chevron-left"></i></button><div id="dots" class="row"></div><button id="next" class="glass" aria-label="Sonraki görünüm"><i data-lucide="chevron-right"></i></button><button id="play" class="glass" aria-label="Otomatik tur"><i data-lucide="play"></i> Tura başla</button><button class="glass" id="home" aria-label="Genel görünüme dön"><i data-lucide="house"></i></button></div></section>
+<footer><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap katkıcıları</a> · <a href="https://github.com/EminKolac/ifm-atlas" target="_blank">GitHub</a></footer>
+<dialog><form method="dialog"><button aria-label="Kapat"><i data-lucide="x"></i></button></form><h2>İFM Atlas</h2><p>İstanbul Finans Merkezi’nin bağımsız, etkileşimli 3B yorumu.</p><p>Sürükleyerek dönün, tekerlekle veya iki parmakla yakınlaşın. Kulelere dokunarak ayrıntılara geçin. Yön tuşlarıyla görünüm değiştirin.</p><p>Bina izleri ve yollar OpenStreetMap verisine dayanır. Cepheler, peyzaj, uzak kent dokusu ve bazı yapı ölçüleri temsilidir. Arazi düz kabul edilmiştir.</p><a href="https://github.com/EminKolac/ifm-atlas#readme" target="_blank">Kaynaklar ve yöntem ↗</a></dialog>
+<script type="module" src="./main.js"></script></body></html>
