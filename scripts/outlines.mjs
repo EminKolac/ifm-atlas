@@ -7,6 +7,12 @@ const json=async path=>JSON.parse(await readFile(path))
 const glb=await readFile(process.argv[2]||'public/atlas.glb')
 const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
 const towers=await json('public/towers.json'),rows=await json(process.argv.includes('--vakif-views')?'model/vakif-views.json':process.argv.includes('--north-blocks')?'model/north-edges.json':process.argv.includes('--vakif26')?'model/vakif26.json':process.env.EAST==='yes'?'model/east.json':'model/outlines.json')
+// The left skyline belongs to A behind B. Keep the original assignment
+// available for historical comparisons, without moving any image point.
+if(process.argv.includes('--reviewed')&&rows.north){
+ rows.north=rows.north.flatMap(m=>m[0]===4&&[518,648].includes(m[1])?
+  [[3,m[1],m[2],null],[4,m[1],null,m[3]]]:[m])
+}
 if(process.argv.includes('--vakif-views'))rows.vakif=(await json('model/outlines.json')).vakif
 if(process.argv.includes('--north-blocks'))towers.push(...await json('public/offices.json'))
 const external=process.env.COMPARE_REFERENCE==='yes'

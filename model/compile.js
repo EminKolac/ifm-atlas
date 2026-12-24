@@ -1,3 +1,4 @@
+import {halkB} from './banks/halk-b.js'
 import {buildGardens} from "./gardens.js"
 import {vakifPodium} from './banks/vakif-podium.js'
 import {avenue} from "./avenue.js"
@@ -106,7 +107,7 @@ export function compile(map,site,cameras){
    }
   }
   const vtx=v
-  const create=[tcmb,ziraat,ziraat,halk,halk,vakif,vakif][index]
+  const create=[tcmb,ziraat,ziraat,halk,halkB,vakif,vakif][index]
   // The short tower is inset from its square plinth. Its top and waist
   // use the tower footprint. The bottom meets the mapped outer perimeter.
   const plinth=index===6?map.blocks.find(([id])=>id===922036227)[2]:p

@@ -80,6 +80,12 @@ export async function city(scene,map,uni){
   if(k==42)color=vec3(.5,.54,.56);
   else color=mix(color,vec3(.74,.74,.69),max(border,paint));
   c=color*ambient*(.82+.3*light);
+ }else if(k==57){
+  // Reuse the north sampler, avoiding a seventeenth texture unit.
+  float u=clamp((U.x*92.-6.)/80.,0.,1.);
+  vec2 pixel=mix(mix(vec2(176.,864.),vec2(255.,864.),u),
+                 mix(vec2(208.,432.),vec2(288.,452.),u),U.y);
+  c=texture2D(tex8,vec2(pixel.x/960.,1.-pixel.y/960.)).rgb*ambient*(.85+.28*light);
  }else if(k==56){
   vec2 pixel=vec2(mix(166.,187.,U.x),mix(363.,279.,U.y));
   vec3 panel=texture2D(tex7,vec2(pixel.x/960.,1.-pixel.y/719.)).rgb;

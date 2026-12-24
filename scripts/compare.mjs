@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
+const reviewed=process.argv.includes('--reviewed')
+if(reviewed)console.log('Halkbank sol kenarları A Blok olarak işaretlendi.')
 const combined=process.argv.includes('--all')
 const east=process.argv.includes('--east')
 const full=process.argv.includes('--full-frame')
@@ -14,7 +16,7 @@ if(!ref)throw Error('Harici karşılaştırma için yerel towers.glb yolu gerekl
 const towers=JSON.parse(readFileSync('public/towers.json'))
 function measure(path,external,y=0,skip=-1,direction=east){
  const east=direction
- const output=execFileSync(process.execPath,['scripts/outlines.mjs',path,full?'public/full-frame.json':closeups?'public/vakif-views.json':east?'public/east.json':'public/cameras.json','--json',...(closeups?['--vakif-views']:[])],{
+ const output=execFileSync(process.execPath,['scripts/outlines.mjs',path,full?'public/full-frame.json':closeups?'public/vakif-views.json':east?'public/east.json':'public/cameras.json','--json',...(reviewed?['--reviewed']:[]),...(closeups?['--vakif-views']:[])],{
   env:{...process.env,EAST:east?"yes":"no",COMPARE_REFERENCE:external?'yes':'no',REFERENCE_Y:String(y),SKIP_TOWER:String(skip),ATLAS_FACES:''},
   stdio:['ignore','pipe','pipe']
  })
