@@ -79,6 +79,10 @@ export async function city(scene,map,uni){
   if(k==42)color=vec3(.5,.54,.56);
   else color=mix(color,vec3(.74,.74,.69),max(border,paint));
   c=color*ambient*(.82+.3*light);
+ }else if(k==56){
+  vec2 pixel=vec2(mix(166.,187.,U.x),mix(363.,279.,U.y));
+  vec3 panel=texture2D(tex7,vec2(pixel.x/960.,1.-pixel.y/719.)).rgb;
+  c=panel*vec3(.72,.86,1.15)*ambient*(.8+.3*light);
  }else if(k==55){
   // Narrow return visible between the two west towers, clear of the foreground.
   vec2 pixel=vec2(mix(248.,253.,U.x),mix(373.,245.,U.y)+U.x*3.);

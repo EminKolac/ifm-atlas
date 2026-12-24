@@ -12,7 +12,7 @@ const faces=[
  // West courtyard, north end, inner court and diagonal tower.
  // Avoid roof plant, foreground cupolas and adjacent buildings.
  ['west',719,[134,279,164,279,134,363,164,363]],
- ['north',960,[862,673,930,670,878,818,947,818]],
+ ['north',960,[861,671,933,669,880,828,957,828]],
  ['north',960,[768,721,833,719,777,813,846,813]],
  ['north',960,[699,660,746,666,713,803,760,805]],
  // Exposed long elevations of the low glass wings.

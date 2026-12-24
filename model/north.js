@@ -1,3 +1,4 @@
+import {cuts as wingCuts,cornerScreen} from './courtyard-screen.js'
 import {cornerBoundary,courtyard} from './courtyard.js'
 import {elevation} from './banks/tcmb.js'
 import {detail} from './banks/details.js'
@@ -8,10 +9,10 @@ import {detail} from './banks/details.js'
 export const northern=[
  {osm:922036231,short:'Batı avlusu',name:'Batı avlusu · Köşe yapı',
   west:{at:0,rows:[265,277,366,375,432]},az:-1.9,focus:'18%',
-  note:'Batı fotoğrafında soldaki köşesi kırık yapı. Açık renkli iki kanadın arasında koyu cam şerit uzanıyor.'},
+  note:'Batı fotoğrafında soldaki köşesi kırık yapı. Altışar pencereli iki kanadı cam şerit ayırıyor. Sağ kanadın dikmeleri çatıya kadar uzanıyor.'},
  {osm:1312251985,short:'Kuzey ucu',name:'Kuzey ucu · Ofis kulesi',
   west:{at:0,rows:[224,233,null,377]},north:{at:3,rows:[663,668,830,841,865]},
-  az:2.95,focus:'96%',note:'Kuzeydoğu fotoğrafında en sağdaki kule. Düşey taş çerçeveler ve çatıda geri çekilen bir üst bölüm var.'},
+  az:2.95,focus:'96%',note:'Kuzeydoğu fotoğrafında en sağdaki kule. Geniş yüzde 14 pencere aksı ve 10 yatay sıra görülüyor. Çatıda geri çekilen bir üst bölüm var.'},
  {osm:1132948420,short:'İç avlu',name:'İç avlu · Ofis kulesi',
   west:{at:0,rows:[275,284,null,377]},north:{at:3,rows:[706,715,817,830,863]},
   az:1.88,focus:'85%',note:'Kuzeydoğu fotoğrafında iki yüksek komşusu arasındaki yapı. Yatay cam sıraları podyum üstündeki koyu bantta sonlanıyor.'},
@@ -61,14 +62,14 @@ export function northBlocks(map,cameras,g,mark){
   }
   prism(resize(p,.93),deck,sill,4)
   // UV runs over each wall independently. The narrow wings of the
-  // courtyard block use the same observed five-window module.
+  // courtyard block use the same observed six-window module.
   for(const [j,start] of p.entries()){
    const end=p[(j+1)%p.length]
    const at=u=>start.map((x,k)=>x+(end[k]-x)*u)
-   const cuts=i===0&&j===0?[0,.36,.63,1]:[0,1]
+   const cuts=i===0&&j===0?wingCuts:[0,1]
    for(let k=1;k<cuts.length;k++){
     const l=at(cuts[k-1]),r=at(cuts[k])
-    g.quad(l,r,r,l,sill,head,34+i)
+    g.quad(l,r,r,l,sill,head,cuts===wingCuts&&k===2?56:34+i)
    }
   }
   g.fill(p,head,6)
@@ -78,25 +79,25 @@ export function northBlocks(map,cameras,g,mark){
   // Image-space subdivisions on the visible face repeated on hidden faces.
   const rows=[
    [277,289,299,309,319,329,340,350,366],
-   [668,684,699,715,730,746,762,778,795,811,830],
+   [2090,2147,2194,2242,2291,2342,2390,2441,2490,2541,2590],
    [715,724,733,742,751,760,769,778,788,798,808,817],
    [655,667,678,689,700,711,722,733,744,755,766,777,788,798,808]
   ][i]
   for(const row of rows.slice(1,-1)){
    const y=head-(head-sill)*(row-rows[0])/(rows.at(-1)-rows[0])
-   body.belt(y-.27,y+.27,i===2?3:1,.18)
+   if(i===0){
+    for(const w of body.walls.slice(1))w.bar(0,1,y-.27,y+.27,1,.18)
+   }else body.belt(y-.27,y+.27,i===2?3:1,.18)
   }
   for(const [j,w] of body.walls.entries()){
    if(i===0&&j===0){
-    frames(w,0,.36,5,sill,head,.028)
-    frames(w,.63,1,5,sill,head,.028)
-    w.bar(.36,.63,sill,head,4,.26)
+    cornerScreen(w,sill,head,roof)
    }else if(i===3){
     const l=j%2?0:.13,r=j%2?.87:1
     w.bar(j%2?r:0,j%2?1:l,sill,head,2,.59)
     frames(w,l,r,12,sill,head,.023)
    }else{
-    const n=i===2?14:i===1?13:Math.max(2,Math.round(w.length/3))
+    const n=i===2?14:i===1?(j===2?14:13):Math.max(2,Math.round(w.length/3))
     frames(w,0,1,n,sill,head,i===2?.012:.024)
    }
   }

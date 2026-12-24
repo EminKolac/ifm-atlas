@@ -24,13 +24,16 @@ export function courtyard(p,deck,cameras,g){
  const h=(west+north)/2,head=h-(west-y(239))
  const gap=Math.abs(west-north)
  const {walls,belt}=detail(p,g)
- const module=y(239)-y(254)
+ // Full-resolution west image, side return near x=1360. Follow all
+ // nine divisions including the sill, rather than extrapolating pitch
+ // from the first bay with a camera-dependent height.
+ const lines=[1325,1408,1492,1575,1658,1740,1824,1906,1988,2074]
+ const levels=lines.map(v=>head-(head-deck)*(v-lines[0])/(lines.at(-1)-lines[0]))
  for(const [i,w] of walls.entries()){
   if(i===0){
    // Twenty visible bays. Repeat only the unobstructed top band.
-   for(let hi=head;hi>deck;hi-=module){
-    const lo=Math.max(deck,hi-module)
-    g.quad(p[0],p[1],p[1],p[0],lo,hi,54,1,(hi-lo)/module,0,1-(hi-lo)/module)
+   for(let j=1;j<levels.length;j++){
+    g.quad(p[0],p[1],p[1],p[0],levels[j],levels[j-1],54)
    }
    for(let n=0;n<=20;n++)w.bar(Math.max(0,(n-.1)/20),Math.min(1,(n+.1)/20),deck,head,1)
   }else{
@@ -38,7 +41,7 @@ export function courtyard(p,deck,cameras,g){
    g.quad(p[i],b,b,p[i],deck,head,i===1?55:4)
   }
  }
- for(let hi=head;hi>deck;hi-=module)belt(hi-.25,hi+.18,1,.26)
+ for(const hi of levels.slice(0,-1))belt(hi-.25,hi+.18,1,.26)
  g.fill(p,head,6)
  g.prism(inset(.84),head,h,3)
  for(const w of detail(inset(.84),g).walls){
@@ -47,6 +50,6 @@ export function courtyard(p,deck,cameras,g){
  g.prism(inset(1.055),h-.63,h,1)
  return {osm:1312251986,short:'Avlu kulesi',name:'Batı avlusu · Avlu kulesi',
   x,z,h,envelope:p,derived:true,region:'north',photo:'west',camera:'west',az:-1.26,focus:'22%',
-  note:'Köşe yapısının arkasında, aynı podyum üzerinde yükseliyor. Batıdaki üst sırada 20 pencere aksı seçiliyor. Örtülü alt sıralarda bu desen tekrarlandı.',
+  note:'Köşe yapısının arkasında, aynı podyum üzerinde yükseliyor. Batıdaki üst sırada 20 pencere aksı seçiliyor. Yan yüzde dokuz sıra görülüyor. Örtülü alt sıralarda üst pencere deseni tekrarlandı.',
   check:'Kuzeydoğuda kısmen görünen saçak ile batıdan çıkarılan kot arasında yaklaşık '+Math.round(gap)+' m fark var. Resmî blok harfi, çatı ekipmanı ve arka cephe doğrulanmadı.'}
 }
