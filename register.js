@@ -37,6 +37,10 @@ export function records(towers){
   $('recordCheck').textContent=d.check
   nav.replaceChildren(link('Kule sınırı · OSM '+t.osm,'https://www.openstreetmap.org/way/'+t.osm),link('İFM · Bloklar',sources.ifm),link('Yükseklik · Skyscraper Center','https://www.skyscrapercenter.com/building/'+t.link))
   if([1132948418,1132948419].includes(t.osm))nav.append(link("Ziraat GYO · Kat alanları, s. 33–34",sources.ziraat+"#page=33"),link("KPF · Mimari ve fotoğraflar","https://www.kpf.com/project/ziraat-bank-headquarters"))
+  if([922036225,922036226].includes(t.osm)){
+   nav.append(link('Bazayı yakından gör','?way='+t.osm+'&base=1'),link('Werner Sobek · Baza ve cepheler',sources.sobek))
+   if(t.osm===922036226)nav.append(link('Vakıf GYO · B Blok, s. 19 ve 29',sources.vakifB+'#page=29'))
+  }
   if(d.parcel)nav.append(link('Halk GYO · Kat dağılımı, s. 10',sources.halk2026+'#page=10'),link('Kullanma izni, s. 22',sources.halk2026+'#page=22'),link('Tip kat planı, PDF s. '+d.planPage,sources.halk2022+'#page='+d.planPage))
   panel.showModal()
  }

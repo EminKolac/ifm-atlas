@@ -83,7 +83,7 @@ for(const [width,height] of [[1280,800],[390,844]]){
   names.add(await p.textContent('h1'))
   await p.click('#recordButton')
   assert.equal(await p.textContent('#recordTitle'),await p.textContent('h1'))
-  assert.equal(await p.locator('#recordLinks a').count(),i===3||i===4?6:i===1||i===2?5:3)
+  assert.equal(await p.locator('#recordLinks a').count(),[3,4,6].includes(i)?6:[1,2,5].includes(i)?5:3)
   await p.keyboard.press('Escape')
   if(i>=7){
    assert(await p.isHidden('#heightSource'))
@@ -166,6 +166,12 @@ for(const [width,height] of [[1280,800],[390,844]]){
  await p.click('#leave')
  await p.click('#compare')
  assert.equal(await p.inputValue('#angle'),'dogu')
+ for(const [id,level] of [[922036225,19],[922036226,21]]){
+  await p.goto(new URL('?way='+id+'&base=1',direct).href)
+  await p.waitForSelector('#loading',{state:'hidden'})
+  assert.match(await p.textContent('#detail'),new RegExp('Platform ≈ '+level+' m'))
+  await p.waitForTimeout(450);await shot('base'+level)
+ }
  assert.deepEqual(errors,[]);console.log(width,'OK')
  await p.close()
 }

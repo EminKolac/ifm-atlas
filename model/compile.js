@@ -1,3 +1,4 @@
+import {vakifPodium} from './banks/vakif-podium.js'
 import {avenue} from "./avenue.js"
 import {bridgeGeometry,lines,covered,approaches,approachGeometry} from './bridges.js'
 import {northBlocks} from './north.js'
@@ -119,6 +120,9 @@ export function compile(map,site,cameras){
    if(index===0){
     source=3
     podium(map.plan.transform,cameras.north,{prism})
+   }else if(index===5||index===6){
+    source=3
+    vakifPodium(index,map.plan.transform,cameras,{prism,quad,fill})
    }else if(index===1||index===2){
     source=3
     ziraatPodium(map.plan.transform,cameras.west,index,{prism,quad,fill})

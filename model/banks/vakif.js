@@ -1,3 +1,4 @@
+import {baseLevels} from './vakif-podium.js'
 // SP Architects, sp3.jpg (1920 x 1014). Digitised at 4x from (865,575).
 // Clockwise from the upper right tip. Include the recessed panel junctions.
 // The source plan constrains shape and scale, not the as-built absolute position.
@@ -29,6 +30,7 @@ export function fraction(index,row,{size,camera}){
 }
 export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
  const {fill,surface,quad}=g
+ const base=baseLevels(index,transform,cameras)[0]/h
  const roof=index===6?relativeRoof(index,transform):null
  const [rx,rz]=[0,1].map(k=>(Math.max(...p.map(a=>a[k]))-Math.min(...p.map(a=>a[k])))/2)
  // Sample the four mapped extremities rather than scaling the star to
@@ -49,7 +51,8 @@ export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
 
  for(let i=1;i<levels.length;i++){
   const [t,r]=levels[i-1],[T,R]=levels[i]
-  surface(section(r,t),section(R,T),h*t,h*T,t,T)
+  const start=Math.max(t,base)
+  if(T>start)surface(section(r+(R-r)*(start-t)/(T-t),start),section(R,T),h*start,h*T,start,T)
  }
  // vakif.jpg and dogu.jpg. Diagonal members follow each changing
  // profile. Split at profile breaks so ribbons stay on the glass.
@@ -62,7 +65,7 @@ export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
   const lo=marks[n-1],hi=marks[n]
   for(let l=1;l<levels.length;l++){
    const [a,A]=levels[l-1],[b,B]=levels[l]
-   const t=Math.max(lo,a),u=Math.min(hi,b)
+   const t=Math.max(base,lo,a),u=Math.min(hi,b)
    if(t>=u)continue
    const edge=y=>section(A+(B-A)*(y-a)/(b-a)+.007,y)
    const bottom=edge(t),top=edge(u)
@@ -80,6 +83,7 @@ export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
  // strips across the recessed corners. Thickness and relief are for display.
  for(const row of joints[index-5]){
   const t=heightAt(row)
+  if(t<=base)continue
   const l=levels.findIndex(([y])=>y>=t)
   const [a,A]=levels[l-1],[b,B]=levels[l]
   const at=y=>section(A+(B-A)*(y-a)/(b-a)+.003,y)

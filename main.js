@@ -1,3 +1,4 @@
+import {bases,baseLevels,sitePoint} from './model/banks/vakif-podium'
 import {alignPhoto} from './photo-camera'
 import {decks,deckAt,section} from './model/bridges'
 import {records} from './register'
@@ -311,6 +312,7 @@ async function start(){
   }
   const hit=pickTower(ray)
   if(typeof hit==='object'){
+   if(hit.base!=null)return showBase(hit.base)
    const deck=deckAt(hit)
    if(deck)inspectBridge(deck)
   }else if(hit>=0)select(hit+1)
@@ -352,11 +354,24 @@ async function start(){
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
   ratio=Math.min(devicePixelRatio,1.65);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);if(compare)match();invalidate()
  }
+ function showBase(i,instant=false){
+  const [l,,r,b]=bases[i-5].deck
+  tour(false);motion=null
+  const [x,z]=sitePoint([mobile()?(i===5?302:840):(l+r)/2,b],map.plan.transform)
+  const [slab,roof]=baseLevels(i,map.plan.transform,cams)
+  const target=new T.Vector3(x,slab,z)
+  const eye=target.clone().add(vector(mobile()?152:123,i===5?.28:1.14,.13))
+  select(i+1,false,true)
+  fly(target,eye,instant)
+  $('#eyebrow').textContent='Baza · Fotoğraftan çıkarılan kotlar'
+  $('#detail').textContent='Platform ≈ '+Math.round(slab)+' m · Cam blok üstü ≈ '+Math.round(roof)+' m. Kat yükseklikleri doğrulanmadı.'
+ }
  const params=new URLSearchParams(location.search)
  if(params.has('way'))index=map.towers.findIndex(t=>t.osm===Number(params.get('way')))+1
  const deck=decks.find(d=>d.id===Number(params.get('way')))
  window.onresize();mode(!deck&&params.has('photo'))
  if(deck)inspectBridge(deck,true)
+ else if(!documentary&&params.get('base')==='1'&&[6,7].includes(index))showBase(index-1,true)
  const startAt=Number(params.get('walk'))
  if(!params.has('way')&&!params.has('photo')&&Number.isInteger(startAt)&&startAt>0&&startAt<=$('#walkPlace').length){
   $('#walkPlace').selectedIndex=startAt-1

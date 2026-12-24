@@ -39,7 +39,17 @@ export async function city(scene,map,uni){
  vec3 warm=vec3(1.,.68,.33);
  vec3 c=vec3(.28,.34,.39);
  float ambient=1.-.62*night+.24*day;
- if(k==45){
+ if(k==52||k==53){
+   c=facade(k-41,clamp(U,.001,.999))*(.89+.21*light+.14*day-.49*night);
+ }else if(k==48){
+   c=vec3(.095,.115,.135)*ambient;
+ }else if(k==49||k==51){
+   c=mix(vec3(.27,.24,.22),vec3(.83,.72,.56),light)*ambient;
+   if(k==51)c*=.62+.38*smoothstep(2.,18.,P.y);
+ }else if(k==50){
+   c=mix(vec3(.15,.19,.25),vec3(.63,.71,.76),clamp(r.y+.4,0.,1.))*ambient;
+   c+=warm*night*.42*step(.63,hash(floor(U/vec2(3.,5.))));
+ }else if(k==45){
    vec2 p=mat2(.8,.6,-.6,.8)*P.xz;
    float leaf=.42*foliage(p*1.5)+.33*foliage(P.xz*8.);
    leaf+=.25*mix(foliage(p*39.),.5,smoothstep(4.,22.,d));
@@ -189,6 +199,7 @@ export async function city(scene,map,uni){
   const hit=ray.intersectObject(mesh,false)[0]
   if(hit){
    const kind=geo.attributes._kind.getX(hit.face.a)
+   if(kind>=48&&kind<=53)return {base:geo.attributes._tower.getX(hit.face.a)-1}
    if(kind>=38&&kind<=41)return hit.point
   }
   return hit?geo.attributes._tower.getX(hit.face.a)-1:-1
