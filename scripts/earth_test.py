@@ -8,7 +8,7 @@ features = json.loads((folder/'ifm.geojson').read_text())['features']
 root = ET.parse(folder/'ifm.kml')
 ns = {'k': 'http://www.opengis.net/kml/2.2'}
 points, polygons = [f.findall('k:Placemark', ns) for f in root.findall('.//k:Folder', ns)]
-assert len(features) == len(points) == len(polygons) == 16
+assert len(features) == len(points) == len(polygons) == 17
 for feature, point, polygon in zip(features, points, polygons):
     info = feature['properties']
     assert info['name'] == point.findtext('k:name', namespaces=ns) == polygon.findtext('k:name', namespaces=ns)

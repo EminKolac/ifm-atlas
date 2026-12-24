@@ -39,7 +39,18 @@ export async function city(scene,map,uni){
  vec3 warm=vec3(1.,.68,.33);
  vec3 c=vec3(.28,.34,.39);
  float ambient=1.-.62*night+.24*day;
- if(k==52||k==53){
+ if(k==76){
+   // One exposed stone opening below the curtain wall.
+   vec2 pixel=mix(mix(vec2(886.,1021.),vec2(873.,1020.),U.x),
+                  mix(vec2(884.,963.),vec2(871.,962.),U.x),U.y);
+   c=texture2D(tex6,vec2(pixel.x/960.,1.-pixel.y/1379.)).rgb*ambient*(.87+.23*light);
+ }else if(k==74||k==75){
+   // Southeast office, dogu.jpg. Dark end panes and sunlit long wall.
+   vec2 pixel=k==74?
+     mix(mix(vec2(818.,917.),vec2(803.,922.),U.x),mix(vec2(805.,545.),vec2(789.,558.),U.x),U.y):
+     mix(mix(vec2(904.,921.),vec2(860.,915.),U.x),mix(vec2(892.,542.),vec2(848.,533.),U.x),U.y);
+   c=texture2D(tex6,vec2(pixel.x/960.,1.-pixel.y/1379.)).rgb*ambient*(.91+.22*light);
+ }else if(k==52||k==53){
    c=facade(k-41,clamp(U,.001,.999))*(.89+.21*light+.14*day-.49*night);
  }else if(k==48){
    c=vec3(.095,.115,.135)*ambient;

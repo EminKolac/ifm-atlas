@@ -1,4 +1,4 @@
-"""Register north, east and Ziraat photographs without feeding the fit into construction."""
+"""Register comparison photographs without feeding the fit into construction."""
 import json
 from pathlib import Path
 
@@ -34,7 +34,8 @@ def residual(camera, sample):
 old = {**read('public/cameras'), **read('public/east')}
 out = {}
 for key, sample in read('model/viewer-landmarks').items():
-    start = old[key]['camera'][:7]+[0]
+    source = 'south' if key=='south-roof' else key
+    start = old[source]['camera'][:7]+[0]
     # Keep the plaza-relative range of the earlier fits. The road and
     # station elevations cannot be inferred from the smoothed DSM alone.
     fit = least_squares(residual, start, args=(sample,), bounds=(
@@ -42,6 +43,8 @@ for key, sample in read('model/viewer-landmarks').items():
     assert fit.success and np.linalg.matrix_rank(fit.jac)==8
     print(key, 'weighted residual norm', np.linalg.norm(residual(start,sample)), np.linalg.norm(fit.fun))
     out[key] = dict(size=sample.get('size',[960,1280]), camera=fit.x.round(9).tolist())
+    if source!=key:
+        out[key]['photo']=source
 
 Path('public/viewer-fit.json').write_text(json.dumps(out)+'\n')
 

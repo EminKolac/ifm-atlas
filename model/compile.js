@@ -1,3 +1,4 @@
+import {eastWing} from './east-wing.js'
 import {skylineBuilding} from './skyline.js'
 import {halkPodium} from './banks/halk-podium.js'
 import {halkB} from './banks/halk-b.js'
@@ -154,6 +155,8 @@ export function compile(map,site,cameras){
  offices.push(mosque(map,{prism,v,kind,indices}))
  const first=map.towers.length+offices.length
  offices.push(...northBlocks(map,cameras,{prism,quad,fill},i=>targets.set(kind.length,first+i)))
+ targets.set(kind.length,map.towers.length+offices.length)
+ offices.push(eastWing(map,cameras,{prism,quad,fill}))
  const tower=new Uint8Array(kind.length)
  let current=0
  for(let i=0;i<kind.length;i++){

@@ -42,7 +42,7 @@ for(const [key,{xyz,labels,marks}] of Object.entries(controls)){
   sum+=error**2
  }
  const rms=Math.sqrt(sum/xyz.length)
- assert(rms<(key==='east'?30:14))
+ assert(rms<(key==='east'?30:key==='south-roof'?16:14))
  console.log(key,'RMS',rms.toFixed(2))
 }
 const samples=JSON.parse(execFileSync(process.execPath,[
