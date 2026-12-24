@@ -1,4 +1,4 @@
-import {walking} from './walk'
+import {canopy} from './canopy'; import {walking} from './walk'
 import {loadMap} from './terrain'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -36,7 +36,7 @@ async function start(){
  gl_FragColor=vec4(c,1.);}`
  })))
  const map=await loadMap()
- const [{pick:pickTower,geometry}]=await Promise.all([city(scene,map,uni),materials(uni)])
+ const [{pick:pickTower,geometry}]=await Promise.all([city(scene,map,uni),materials(uni),canopy(scene,map,uni)])
  const sites=map.towers.map(t=>[t.short,t.x,t.z,t.h,t.name,t.h.toLocaleString('tr-TR')+' m',t.note])
  const credit=(key,anchor)=>{
   const [author,file,date]=map.photos[key]
