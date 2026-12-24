@@ -8,7 +8,13 @@ const faces=[
  ['south',1280,[336,450,433,492,336,542,433,576]],
  ['north',960,[74,560,142,571,65,620,139,630]],
  ['vakif',1280,[427,131,555,128,403,1025,583,1024]],
- ['dogu',1379,[626,718,708,726,631,1011,705,1016]]
+ ['dogu',1379,[626,718,708,726,631,1011,705,1016]],
+ // West courtyard, north end, inner court and diagonal tower.
+ // Avoid roof plant, foreground cupolas and adjacent buildings.
+ ['west',719,[134,279,164,279,134,363,164,363]],
+ ['north',960,[862,673,930,670,878,818,947,818]],
+ ['north',960,[768,721,833,719,777,813,846,813]],
+ ['north',960,[699,660,746,666,713,803,760,805]]
 ]
 export async function materials(uni){
  const cache=new Map()

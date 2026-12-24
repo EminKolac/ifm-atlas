@@ -99,9 +99,35 @@ for(const [width,height] of [[1280,800],[390,844]]){
  assert.match(await p.textContent('#recordHeight'),/24 m/)
  await p.keyboard.press('Escape')
  await p.click('#model')
+ for(const [i,title] of ['Batı avlusu · Köşe yapı','Kuzey ucu · Ofis kulesi','İç avlu · Ofis kulesi','Kuzey meydanı · Çapraz kule'].entries()){
+  await p.click('#next')
+  await p.waitForTimeout(width>720?1100:250)
+  assert.equal(await p.textContent('h1'),title)
+  await shot('north'+i)
+  await p.click('#recordButton')
+  assert.equal(await p.locator('#recordLinks a').count(),i?4:3)
+  assert.match(await p.textContent('#recordCheck'),/blok harfi/)
+  await p.keyboard.press('Escape')
+  await p.click('#photos')
+  await p.locator('#scenePhoto img').evaluate(i=>i.decode())
+  assert.match(await p.getAttribute('#scenePhoto img','src'),i?/north.jpg/:/west.jpg/)
+  await p.click('#model')
+ }
  await p.click('#home');await p.waitForTimeout(1050);await p.click('[data-l=night]');await p.waitForTimeout(300);await shot('night')
  await p.click('#labels');await p.waitForTimeout(150);assert.equal(await p.locator('.pin:visible').count(),0)
  await p.click('#info');assert(await p.isVisible('#about'));await p.keyboard.press('Escape')
+ const direct=new URL(process.env.SITE||'https://local.test/')
+ direct.searchParams.set('way','1312251998')
+ await p.goto(direct.href)
+ await p.waitForSelector('#loading',{state:'hidden'})
+ assert.equal(await p.textContent('h1'),'Kuzey meydanı · Çapraz kule')
+ if(width>720){
+  for(const w of [768,1024,1141,1280,1391,1440]){
+   await p.setViewportSize({width:w,height:800})
+   await p.locator('#home').click({trial:true,timeout:3000})
+   await p.locator('#picture').click({trial:true,timeout:3000})
+  }
+ }
  assert.deepEqual(errors,[]);console.log(width,'OK')
  await p.close()
 }

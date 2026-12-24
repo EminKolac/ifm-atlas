@@ -93,3 +93,16 @@ body:has(#evidence[aria-pressed=true]) #picture{display:none}
 #otherBlocks{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
 #otherBlocks dd{margin:0}
 #legend em:nth-of-type(4){color:#c48aff}
+/* Keep the home control clear of the photo shortcut as the tour grows. */
+@media(min-width:1141px) and (max-width:1390px){
+ #dots button{width:12px}#dots .active{width:21px}#dots .active:after{width:18px}
+ #compare span{display:none}#compare{width:44px;padding:0}
+}
+@media(min-width:721px) and (max-width:1030px){
+ #dots button{width:12px}#dots .active{width:21px}#dots .active:after{width:18px}
+ #compare span,#plan span{display:none}#compare,#plan{width:42px;padding:0}
+}
+@media(max-width:1140px){
+ #picture:has(img[hidden]){width:42px;height:42px}
+ #picture:has(img[hidden]):after{content:"↗";font-size:20px}
+}

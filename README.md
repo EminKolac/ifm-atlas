@@ -4,10 +4,10 @@
 
 ![Kampüs panoraması](public/preview.jpg)
 
-Bağımsız bir mimari görselleştirme. Açılışta 3B model gösterilir. Fotoğraf düğmesiyle gerçek batı fotoğrafına geçin. Modelde sürükleyin, tekerlek veya iki parmakla yaklaşın. On yapıdan birini seçin veya otomatik turu başlatın. Yön tuşları görünümü değiştirir.
+Bağımsız bir mimari görselleştirme. Açılışta 3B model gösterilir. Fotoğraf düğmesiyle gerçek batı fotoğrafına geçin. Modelde sürükleyin, tekerlek veya iki parmakla yaklaşın. On beş yapıdan birini seçin veya otomatik turu başlatın. Yön tuşları görünümü değiştirir.
 
 - **Yürüyüş** için ayak izine dokunun. Bakmak için sürükleyin, WASD veya ekrandaki düğmelerle yürüyün. Esc ile dönün.
-- **Fotoğrafla karşılaştır** düğmesi altı fotoğrafı tahmini çekim açılarından gösterir. Ayırıcıyı kaydırarak modeli fotoğrafla karşılaştırın.
+- **Fotoğrafla karşılaştır** düğmesi yedi fotoğrafı tahmini çekim açılarından gösterir. Ayırıcıyı kaydırarak modeli fotoğrafla karşılaştırın.
 - **Vaziyet planı** düğmesi dik izdüşüme geçer. Bir noktayı seçerek koordinat, yumuşatılmış Copernicus yüzey yüksekliği ve Sentinel-2 bitki indeksi değerini okuyabilirsiniz. Görüntülenen yükseklik binanın yüksekliği veya güncel zemin kotu değildir.
 - **Katmanlar** görünümünde turkuaz, yüksekliği kayıtlı yapıları, mor fotoğraftan kotu çıkarılan bölümleri, turuncu ise yalnızca izi gösterilen yapıları belirtir. Planda bir yapıya tıklayınca varsa kat ve yükseklik bilgisini görebilirsiniz.
 
@@ -29,6 +29,12 @@ Verilere 24 Aralık 2026 tarihinde erişildi. Koordinat başlangıcı 41.001° K
 | Ağaçlar | [Meta ve World Resources Institute, High Resolution Canopy Height Maps, 2024](https://registry.opendata.aws/dataforgood-fb-forests/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 120323223 karosundan en az 3 m yerel tepe, NDVI ≥ 0,27 ve yol/yapı filtreleriyle 4.225 aday çıkarıldı. Merkezin 300 m çevresinde 10 aday var. Her nokta tek bir ağaca karşılık gelmeyebilir. Türler ve taç çapları ölçülmedi. Adaylar arşivde tutuluyor. Sahnede aynı yükseklik modelinden filtrelenmiş 166.804 taç örtüsü örneği gösteriliyor. |
 
 Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+### Kuzeydeki ofisler
+
+[Batı avlusu](https://eminkolac.github.io/ifm-atlas/?way=922036231) · [Kuzey ucu](https://eminkolac.github.io/ifm-atlas/?way=1312251985) · [İç avlu](https://eminkolac.github.io/ifm-atlas/?way=1132948420) · [Çapraz kule](https://eminkolac.github.io/ifm-atlas/?way=1312251998)
+
+Bu adlar konum tarifidir. Fotoğraftan çıkarılan kotlar ve cephe yorumları için [ölçüm günlüğüne](docs/v4.md) bakın. OSM kimliği olan bir yapıyı doğrudan açmak için bağlantıya `?way=OSM_KİMLİĞİ` ekleyin.
 
 ### Mimari
 

@@ -1,3 +1,4 @@
+import {northBlocks} from './north.js'
 import {mosque} from './mosque.js'
 import {westBlocks} from './west.js'
 import {ziraatPodium} from './banks/ziraat-podium.js'
@@ -126,6 +127,8 @@ export function compile(map,site,cameras){
  const offices=westBlocks(map.plan.transform,cameras,{prism,fill},i=>targets.set(kind.length,map.towers.length+i))
  targets.set(kind.length,map.towers.length+offices.length)
  offices.push(mosque(map,{prism,v,kind,indices}))
+ const first=map.towers.length+offices.length
+ offices.push(...northBlocks(map,cameras,{prism,quad,fill},i=>targets.set(kind.length,first+i)))
  const tower=new Uint8Array(kind.length)
  let current=0
  for(let i=0;i<kind.length;i++){

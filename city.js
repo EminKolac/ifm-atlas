@@ -34,7 +34,12 @@ export async function city(scene,map,uni){
  vec3 warm=vec3(1.,.68,.33);
  vec3 c=vec3(.28,.34,.39);
  float ambient=1.-.62*night+.24*day;
- if(k==30){
+ if(k>=34&&k<=37){
+  vec3 panel=facade(k-27,clamp(U,.001,.999));
+  vec3 tint=k==34?vec3(.76,.88,1.08):vec3(.96,1.,1.06);
+  c=panel*tint*(.84+.34*light+.18*day-.56*night);
+  c+=night*warm*.52*step(.79,hash(floor(U*vec2(8.,14.))));
+ }else if(k==30){
   vec2 grid=U/vec2(1.45,1.32);
   vec2 seam=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(.0001));
   c=vec3(.94,.92,.86)*(.72+.35*light)*ambient*(.86+.14*smoothstep(.0,.85,min(seam.x,seam.y)));

@@ -192,6 +192,7 @@ async function start(){
   if(s&&!map.towers[index-1].derived)$('#heightSource').href='https://www.skyscrapercenter.com/building/'+map.towers[index-1].link
   $('#picture img').src='./photos/'+(map.towers[index-1]?.photo||'west')+'.jpg'
   $('#picture span').textContent=local?.externalPhoto?'Cephe fotoğrafları ↗':s?'Cephe fotoğrafı':'Fotoğraf arşivi'
+  $('#picture').setAttribute('aria-label',$('#picture span').textContent)
   $('#home').hidden=!index
   dots.forEach((b,j)=>b.classList.toggle('active',j===index))
  }
@@ -314,6 +315,8 @@ async function start(){
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
   ratio=Math.min(devicePixelRatio,1.65);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);if(compare)match();invalidate()
  }
- window.onresize();mode(new URLSearchParams(location.search).has('photo'));$('#loading').hidden=true
+ const params=new URLSearchParams(location.search)
+ if(params.has('way'))index=map.towers.findIndex(t=>t.osm===Number(params.get('way')))+1
+ window.onresize();mode(params.has('photo'));$('#loading').hidden=true
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='3B görünüm açılamadı. WebGL 2 desteğini ve bağlantınızı kontrol edin.'})
