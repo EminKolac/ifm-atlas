@@ -89,7 +89,10 @@ export function compile(map,site){
   }
   const vtx=v
   const create=[tcmb,ziraat,ziraat,halk,halk,vakif,vakif][index]
-  create({p,h,index,x,z,scale},{prism,ring,fill,surface,quad,pos,v,indices,kind})
+  // The short tower is inset from its square plinth. Its top and waist
+  // use the tower footprint. The bottom meets the mapped outer perimeter.
+  const plinth=index===6?map.blocks.find(([id])=>id===922036227)[2]:p
+  create({p,h,index,x,z,scale,plinth},{prism,ring,fill,surface,quad,pos,v,indices,kind})
  }
  for(const [id,h,p] of map.blocks){
   const index=map.towers.findIndex(t=>t.osm===id)

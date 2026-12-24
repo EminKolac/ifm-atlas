@@ -1,9 +1,10 @@
-export function vakif({p,h,index,x,z},g){
+export function vakif({p,h,index,x,z,plinth},g){
  const {fill,surface,quad}=g
    const {PI,sin,cos}=Math
    // Eight-point plan described by IFC. Width ratios from the two photographed outlines.
    const [rx,rz]=[0,1].map(k=>(Math.max(...p.map(a=>a[k]))-Math.min(...p.map(a=>a[k])))/2)
-   const levels=index===5?[[0,1],[.26,.74],[.53,.63],[.75,.69],[1,.80]]:[[0,1],[.25,.76],[.52,.69],[.75,.73],[1,.84]]
+   const baseRadius=Math.max(...plinth.map(([u])=>Math.abs(u-x)))/rx
+   const levels=index===5?[[0,1],[.26,.74],[.53,.63],[.75,.69],[1,.80]]:[[0,baseRadius],[.25,1],[.52,.69],[.75,.73],[1,.84]]
    const section=s=>Array.from({length:16},(_,j)=>{
     const angle=j*PI/8,r=s*(j%2?.9:1)
     return [x+cos(angle)*rx*r,z+sin(angle)*rz*r]
