@@ -1,3 +1,4 @@
+import {decks,deckAt,section} from './model/bridges'
 import {records} from './register'
 import {canopy} from './canopy'
 import {walking} from './walk'
@@ -69,7 +70,7 @@ async function start(){
   const b=document.createElement('button');b.title=b.ariaLabel=title;b.onclick=()=>select(i);$('#dots').append(b);return b
  })
  let documentary=true
- let planMode=false,index=0,labels=true,motion,timer,frame,ratio=1,last=0,slow=0
+ let bridgeMode=false,planMode=false,index=0,labels=true,motion,timer,frame,ratio=1,last=0,slow=0
  const walk=walking(canvas,cam,geometry,invalidate,()=>{
   walk.close();select(index,false,true)
  })
@@ -137,7 +138,7 @@ async function start(){
    const overlapsTools=()=>!documentary&&x+gap/2>tools.left&&y-lift-25>tools.top&&y-lift-64<tools.bottom
    while(lift<180&&(overlapsTools()||placed.some(([u,v])=>Math.abs(x-u)<gap&&Math.abs(y-lift-v)<46)))lift+=49
    el.style.setProperty('--lift',lift+'px')
-   el.hidden=(documentary&&!west[i])||(!documentary&&(i===4||i===6)&&placed.some(([u,v])=>Math.abs(x-u)<65&&v<y))||planMode||!labels||index!==0||a.z>1||x<48||x>innerWidth-48||y-lift<125||y>innerHeight-60||lift>=180
+   el.hidden=bridgeMode||(documentary&&!west[i])||(!documentary&&(i===4||i===6)&&placed.some(([u,v])=>Math.abs(x-u)<65&&v<y))||planMode||!labels||index!==0||a.z>1||x<48||x>innerWidth-48||y-lift<125||y>innerHeight-60||lift>=180
    if(!el.hidden){el.style.left=x+'px';el.style.top=y+'px';placed.push([x,y-lift])}
   }
  }
@@ -154,6 +155,8 @@ async function start(){
  }
  function select(i,automatic=false,instant=false){
   if(!automatic)tour(false)
+  bridgeMode=false
+  $('#heightSource').textContent='Yükseklik kaydı ↗'
   planMode=false;controls.enabled=!documentary
   $('#plan').ariaPressed='false'
   $('#plan span').textContent='Vaziyet planı'
@@ -195,6 +198,38 @@ async function start(){
   $('#picture').setAttribute('aria-label',$('#picture span').textContent)
   $('#home').hidden=!index
   dots.forEach((b,j)=>b.classList.toggle('active',j===index))
+ }
+ function inspectBridge(deck,instant=false){
+  const from=controls.target.clone(),position=cam.position.clone()
+  if(documentary)mode(false)
+  select(0,false,true)
+  if(!instant){controls.target.copy(from);cam.position.copy(position)}
+  bridgeMode=true
+  const {span,width,at,mid,laneCount,foot}=section(deck,map)
+  const [x,z]=mid(.5),to=new T.Vector3(x,at(.5).y,z)
+  const [a,b]=mid(0),[c,d]=mid(1)
+  controls.minDistance=12
+  const angle=Math.atan2(c-a,d-b)
+  const radius=Math.max(45,span*(mobile()?1.6:1.08),width*2)
+  fly(to,to.clone().add(vector(radius,angle-Math.PI+(mobile()?.18:1.05),mobile()?.64:.39)),instant)
+  $('#eyebrow').textContent='Köprü · OSM '+deck.id
+  $('h1').textContent=deck.name||(foot?'Yaya köprüsü':'Köprü tabliyesi')
+  const lanes=laneCount?' · '+laneCount+' şerit':''
+  $('#detail').textContent='Haritada ≈ '+Math.round(span)+' m uzunluk, ortada ≈ '+width.toFixed(1).replace('.',',')+' m genişlik'+lanes+'. Kot yüzey verisinden türetildi. Geçiş yüksekliği bilinmiyor.'
+  $('#heightSource').hidden=false
+  $('#heightSource').textContent='Köprü sınırı ↗'
+  $('#heightSource').href='https://www.openstreetmap.org/way/'+deck.id
+  $('#picture').hidden=true;$('#compare').hidden=true;$('#home').hidden=false
+  dots[0].classList.remove('active')
+  invalidate()
+ }
+ for(const a of document.querySelectorAll('#crossings a')){
+  a.onclick=e=>{
+   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+   $('#about').close()
+   inspectBridge(decks.find(d=>d.id===Number(new URL(a.href).searchParams.get('way'))))
+  }
  }
  function tour(on){
   clearInterval(timer);timer=on?setInterval(()=>select(index+1,true),6000):null
@@ -262,7 +297,9 @@ async function start(){
    const block=map.blocks.find(b=>contains(b[2]))
    let detail=''
    const office=offices.find(o=>contains(o.envelope))
-   if(office?.externalPhoto)detail=office.name+' · Çatı açıklığı ≈ '+Math.round(office.span)+' m | '
+   const bridge=deckAt(p)
+   if(bridge)detail=(bridge.name||'Köprü')+' · OSM '+bridge.id+' · geçiş yüksekliği bilinmiyor | '
+   else if(office?.externalPhoto)detail=office.name+' · Çatı açıklığı ≈ '+Math.round(office.span)+' m | '
    else if(office)detail=office.short+' · Fotoğraf kotu ≈ '+Math.round(office.h)+' m | '
    else if(block){
     const [id,h,,levels]=block,t=map.towers.find(t=>t.osm===id)
@@ -272,7 +309,10 @@ async function start(){
    return
   }
   const hit=pickTower(ray)
-  if(hit>=0)select(hit+1)
+  if(typeof hit==='object'){
+   const deck=deckAt(hit)
+   if(deck)inspectBridge(deck)
+  }else if(hit>=0)select(hit+1)
  }
  const cams=Object.assign({},...await Promise.all(['cameras','east','vakif26'].map(async name=>(await fetch('./'+name+'.json')).json())))
  let compare=false
@@ -317,6 +357,9 @@ async function start(){
  }
  const params=new URLSearchParams(location.search)
  if(params.has('way'))index=map.towers.findIndex(t=>t.osm===Number(params.get('way')))+1
- window.onresize();mode(params.has('photo'));$('#loading').hidden=true
+ const deck=decks.find(d=>d.id===Number(params.get('way')))
+ window.onresize();mode(!deck&&params.has('photo'))
+ if(deck)inspectBridge(deck,true)
+ $('#loading').hidden=true
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='3B görünüm açılamadı. WebGL 2 desteğini ve bağlantınızı kontrol edin.'})

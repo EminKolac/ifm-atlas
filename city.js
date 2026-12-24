@@ -34,7 +34,22 @@ export async function city(scene,map,uni){
  vec3 warm=vec3(1.,.68,.33);
  vec3 c=vec3(.28,.34,.39);
  float ambient=1.-.62*night+.24*day;
- if(k>=34&&k<=37){
+ if(k>=38&&k<=44){
+  if(k==43)k=38;
+  if(k==44)k=40;
+  float edge=min(U.y,1.-U.y);
+  float aa=clamp(fwidth(U.y),.0002,.1);
+  float border=1.-smoothstep(.016,.016+aa,edge);
+  float paint=0.;
+  if(k==40||k==41){
+   float center=k==40?abs(U.y-.5):abs(abs(U.y-.5)-.16667);
+   paint=(1.-smoothstep(.005,.005+aa,center))*step(.55,fract(U.x/9.));
+  }
+  vec3 color=k==39?vec3(.62,.6,.55):vec3(.19,.22,.25);
+  if(k==42)color=vec3(.5,.54,.56);
+  else color=mix(color,vec3(.74,.74,.69),max(border,paint));
+  c=color*ambient*(.82+.3*light);
+ }else if(k>=34&&k<=37){
   vec3 panel=facade(k-27,clamp(U,.001,.999));
   vec3 tint=k==34?vec3(.76,.88,1.08):vec3(.96,1.,1.06);
   c=panel*tint*(.84+.34*light+.18*day-.56*night);
@@ -138,6 +153,7 @@ export async function city(scene,map,uni){
  if(evidence>.5){
   if(S>1.5)c=vec3(.83,.46,.18)*(.67+.33*light);
   if(S>2.5)c=vec3(.77,.54,1.)*(.72+.28*light);
+  if(S>3.5)c=vec3(1.,.83,.21);
   if(S>.5&&S<1.5)c=vec3(.18,.74,.92)*(.6+.4*light);
   if(k==8)c=vec3(.32,.9,.45);
  }
@@ -151,6 +167,10 @@ export async function city(scene,map,uni){
  scene.add(mesh)
  return {geometry:geo,pick:ray=>{
   const hit=ray.intersectObject(mesh,false)[0]
+  if(hit){
+   const kind=geo.attributes._kind.getX(hit.face.a)
+   if(kind>=38&&kind<=41)return hit.point
+  }
   return hit?geo.attributes._tower.getX(hit.face.a)-1:-1
  }
 }

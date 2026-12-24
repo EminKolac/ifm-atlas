@@ -56,8 +56,9 @@ Python ortamında numpy, scipy, rasterio, pyproj, shapely ve Pillow kurulu olmal
 
 Ham verileri depo dışında bir klasörde tutun. Aşağıdaki işlemler kaynakların güncel durumuna bağlıdır.
 
-1. [OSM kesitini](https://api.openstreetmap.org/api/0.6/map.json?bbox=29.096,40.991,29.122,41.011) kaydedin. Proje kökünde `python3 scripts/map.py /dosya/yolu.json` çalıştırın. Harita güncellenirse OSM kimliklerini denetleyin.
+1. [OSM kesitini](https://api.openstreetmap.org/api/0.6/map.json?bbox=29.096,40.991,29.122,41.011) kaydedin. Proje kökünde `python3 scripts/map.py /dosya/yolu.json` çalıştırın. Aynı dosya ile `python3 scripts/bridges.py /dosya/yolu.json` çalıştırın. Harita değiştiğinde OSM kimliklerini, yol dizinlerini ve tabliye poligonlarındaki uzun kenar noktalarının sırasını kontrol edin.
 2. Ham veri klasörüne [N40](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N40_00_E029_00_DEM/Copernicus_DSM_COG_10_N40_00_E029_00_DEM.tif) ve [N41](https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E029_00_DEM/Copernicus_DSM_COG_10_N41_00_E029_00_DEM.tif) dosyalarını 40.tif ve 41.tif olarak indirin. [Microsoft dizinindeki](https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv) Turkey,120323223 satırını ms.gz olarak kaydedin.
 3. Aynı klasörden projenin scripts/sentinel.py ve scripts/canopy.py dosyalarını çalıştırın. GDAL üzerinden uzak TIFF aralıklarını okurlar. Ardından proje kökünde `python3 scripts/geodata.py /ham/veri/klasörü` komutunu çalıştırın.
 4. [SP Architects vaziyet planı](https://spdo.com.tr/wp-content/uploads/2025/10/ISTANBUL-FINANCIAL-CENTER_SitePlan.jpg) için `python3 scripts/plan.py /plan.jpg` kullanın. Koordinatlar 1920×1014 sürümüne aittir.
-5. Kamera verisini `python3 scripts/fit.py` ile yenileyin. Kamera işaretleri görsel gözleme dayanır. Değişiklikten sonra beş açıyı tekrar değerlendirin.
+5. Plan ve köprü dosyaları hazır olduğunda `python3 scripts/site.py` ile yol katmanını güncelleyin. Ardından `python3 scripts/crowns.py /ham/veri/klasörü/chm.tif` ile yeni yol ve köprü maskelerini taç örtüsüne uygulayın. `npm run model && node scripts/bridges.test.mjs` geometriyi ve 41 alt yol örneğini sınar.
+6. Kamera verisini `python3 scripts/fit.py` ile yenileyin. Kamera işaretleri görsel gözleme dayanır. Değişiklikten sonra beş açıyı tekrar değerlendirin.

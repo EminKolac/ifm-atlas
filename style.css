@@ -106,3 +106,5 @@ body:has(#evidence[aria-pressed=true]) #picture{display:none}
  #picture:has(img[hidden]){width:42px;height:42px}
  #picture:has(img[hidden]):after{content:"↗";font-size:20px}
 }
+
+#legend em:nth-of-type(5){color:#ffd438}

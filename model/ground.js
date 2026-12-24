@@ -5,7 +5,10 @@ export function ground(geo){
  const cells=new Map(),tile=x=>Math.floor(x/25),key=(x,z)=>x*4096+z
  for(let i=0;i<idx.length;i+=3){
   const a=idx[i],b=idx[i+1],c=idx[i+2],kind=k.getX(a)
-  const floor=[7,8,9,10,16,17].includes(kind)
+  // A ray from the plaza must not snap to an overhead deck or hit its
+  // display rim. Navigation remains on the terrain under the crossing.
+  if(kind>=38&&kind<=42)continue
+  const floor=[7,8,9,10,16,17,43,44].includes(kind)
   if(!floor&&kind!==13&&Math.min(p.getY(a),p.getY(b),p.getY(c))>130)continue
   const x=p.getX(a),z=p.getZ(a),u=p.getX(b),v=p.getZ(b),r=p.getX(c),s=p.getZ(c)
   for(let j=tile(Math.min(x,u,r)-.6);j<=tile(Math.max(x,u,r)+.6);j++)

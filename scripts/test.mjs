@@ -128,6 +128,23 @@ for(const [width,height] of [[1280,800],[390,844]]){
    await p.locator('#picture').click({trial:true,timeout:3000})
   }
  }
+ await p.setViewportSize({width,height})
+ direct.searchParams.set('way','944569018')
+ await p.goto(direct.href)
+ await p.waitForSelector('#loading',{state:'hidden'})
+ assert.equal(await p.textContent('h1'),'Rıdvan Dedeoğlu Viyadüğü')
+ assert.match(await p.textContent('#detail'),/443 m.*2 şerit/)
+ assert.match(await p.getAttribute('#heightSource','href'),/way.944569018$/)
+ await p.waitForTimeout(450);await shot('bridge')
+ await p.click('#info')
+ await p.click('#crossings summary')
+ await p.click('#crossings a[href="?way=1286104167"]')
+ assert.equal(await p.textContent('h1'),'Ataşehir Köprüsü')
+ assert.match(await p.textContent('#detail'),/3 şerit/)
+ await p.click('#home')
+ assert.equal(await p.textContent('h1'),'Kampüs panoraması')
+ await p.click('#next')
+ assert.match(await p.textContent('#heightSource'),/Yükseklik/)
  assert.deepEqual(errors,[]);console.log(width,'OK')
  await p.close()
 }

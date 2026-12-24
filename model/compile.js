@@ -1,3 +1,4 @@
+import {bridgeGeometry,lines,covered,approaches,approachGeometry} from './bridges.js'
 import {northBlocks} from './north.js'
 import {mosque} from './mosque.js'
 import {westBlocks} from './west.js'
@@ -55,18 +56,25 @@ export function compile(map,site,cameras){
   let first=kind.length;fill(poly,y,k)
   for(let i=first;i<kind.length;i++)pos[i*3+1]+=elev(pos[i*3],pos[i*3+2])
  }
- for(const [w,road,p] of map.roads){
+ for(const [index,[w,road,p]] of map.roads.entries()){
+  if(covered(index)||approaches.has(index))continue
+  const bridge=lines.has(index)
+  source=bridge?4:0
   for(let i=1;i<p.length;i++){
    const [ax,az]=p[i-1],[bx,bz]=p[i],dx=bx-ax,dz=bz-az,l=hypot(dx,dz)
    if(!l)continue
    const count=Math.ceil(l/10)
    for(let j=0;j<count;j++){
     const a=[ax+dx*j/count,az+dz*j/count],b=[ax+dx*(j+1)/count,az+dz*(j+1)/count],n=kind.length
-    line(a,b,w||1,.25,['path','pedestrian','footway'].includes(road)?10:9)
+    line(a,b,w||1,bridge?.57:.25,bridge?42:['path','pedestrian','footway'].includes(road)?10:9)
     for(let m=n;m<kind.length;m++)pos[m*3+1]+=elev(pos[m*3],pos[m*3+2])
    }
   }
  }
+ source=4
+ bridgeGeometry(map,{v,indices,kind})
+ approachGeometry(map,{v,indices,kind})
+ source=0
  const [a,b,c,d]=map.plan.transform,at=([u,v])=>[u*a-v*b+c,u*b+v*a+d]
  // Plan classes are a schematic map layer. Podium geometry is built separately.
  fill(site.outline.map(at),.33,16)
