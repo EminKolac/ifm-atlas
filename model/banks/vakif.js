@@ -23,11 +23,20 @@ export const joints=[
 // Assumes a vertical reference line. The envelope itself is tapered.
 export const braceRows=[[1168,873,595,334,89],[1177,900,625]]
 export function fraction(index,row,{size,camera}){
- const [,,,,tilt,f,shift,roll]=camera
- const vanishing=size[1]/2+shift-f*Math.cos(roll)/Math.tan(tilt)
+ const [,,,,tilt,f,shift,roll,ratio=1]=camera
+ const vanishing=size[1]/2+shift-f*ratio*Math.cos(roll)/Math.tan(tilt)
  const rows=braceRows[index-5],base=rows[0],top=rows.at(-1)
  return (base-row)/(base-top)*(top-vanishing)/(row-vanishing)
 }
+// OSM way 922036224 v3, local metres, rounded like the other site features.
+// Use its area centroid only to guide the waist, not as a surveyed section.
+const inner=[[137.3,135.3],[137.4,110.5],[144.6,99.3],[169.3,98.6],[181,107],[184.8,115.7],[170.6,145.5],[158.6,148.3]]
+const weights=inner.map(([a,b],i)=>{
+ const [c,d]=inner[(i+1)%inner.length]
+ return a*d-b*c
+})
+const waist=[0,1].map(k=>inner.reduce((sum,p,i)=>
+ sum+weights[i]*(p[k]+inner[(i+1)%inner.length][k]),0)/(3*weights.reduce((a,b)=>a+b)))
 export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
  const {fill,surface,quad}=g
  const base=baseLevels(index,transform,cameras)[0]/h
@@ -43,7 +52,8 @@ export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
  const levels=index===5?[[0,1],[.26,.84],[.53,.63],[.75,.69],[1,.80]]:[[0,1/.84],[.25,1/.84],[.52,.69/.84],[.75,.73/.84],[1,1]]
  const section=(s,t)=>index===5?Array.from({length:16},(_,j)=>{
   const angle=j*Math.PI/8,r=s*(j%2?.9:1)
-  return [x+Math.cos(angle)*rx*r,z+Math.sin(angle)*rz*r]
+  const w=Math.min(t/.53,(1-t)/.47)
+  return [x+(waist[0]-x)*w+Math.cos(angle)*rx*r,z+(waist[1]-z)*w+Math.sin(angle)*rz*r]
  }):roof.map(([u,v],i)=>{
   const blend=Math.min(1,t/.25)
   return [x+u*s,z+v*s].map((q,j)=>q*blend+foot[i][j]*(1-blend))
@@ -54,12 +64,23 @@ export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
   const start=Math.max(t,base)
   if(T>start)surface(section(r+(R-r)*(start-t)/(T-t),start),section(R,T),h*start,h*T,start,T)
  }
+ // Lower projecting folds of the short tower, from podium to waist.
+ // Ribbon relief and stroke width are display parameters.
+ if(index===6)for(let l=1;l<=2;l++){
+  const [a,A]=levels[l-1],[b,B]=levels[l]
+  const t=Math.max(a,base)
+  const bottom=section(A+(B-A)*(t-a)/(b-a)+.007,t),top=section(B+.007,b)
+  for(let j=0;j<16;j+=2){
+   const side=(ring,k)=>ring[j].map((e,i)=>e+.012*(ring[(j+k+16)%16][i]-e))
+   quad(side(bottom,-1),side(bottom,1),side(top,1),side(top,-1),h*t,h*b,2)
+  }
+ }
  // vakif.jpg and dogu.jpg. Diagonal members follow each changing
  // profile. Split at profile breaks so ribbons stay on the glass.
- // A single vertical line worsened the long tower's 2026 portrait.
- // Retain its original row interpolation until the ridge is calibrated.
+ // The observed bottom row is the podium joint, not zero elevation.
+ // Correct pitch within the visible section using the full-frame vanishing point.
  const rows=braceRows[index-5]
- const heightAt=index===6?row=>fraction(index,row,cameras.vakif):row=>(rows[0]-row)/(rows[0]-rows.at(-1))
+ const heightAt=row=>base+(1-base)*fraction(index,row,cameras.facadeViews.vakif)
  const marks=rows.map(heightAt)
  for(let n=1;n<marks.length;n++){
   const lo=marks[n-1],hi=marks[n]
@@ -68,13 +89,17 @@ export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
    const t=Math.max(base,lo,a),u=Math.min(hi,b)
    if(t>=u)continue
    const edge=y=>section(A+(B-A)*(y-a)/(b-a)+.007,y)
-   const bottom=edge(t),top=edge(u)
-   for(let j=0;j<16;j++){
-    const mix=(polygon,f)=>polygon[j].map((v,i)=>v+(polygon[(j+1)%16][i]-v)*f)
-    for(const sign of [1,-1]){
-     const at=y=>.5+sign*((y-lo)/(hi-lo)-.5)
-     const strip=(polygon,y,d)=>mix(polygon,Math.max(0,Math.min(1,at(y)+d)))
-     quad(strip(bottom,t,-.012),strip(bottom,t,.012),strip(top,u,.012),strip(top,u,-.012),t*h,u*h,3)
+   const divisions=Math.ceil((u-t)*16)
+   for(let step=0;step<divisions;step++){
+    const y0=t+(u-t)*step/divisions,y1=t+(u-t)*(step+1)/divisions
+    const bottom=edge(y0),top=edge(y1)
+    for(let j=0;j<16;j++){
+     const mix=(polygon,f)=>polygon[j].map((v,i)=>v+(polygon[(j+1)%16][i]-v)*f)
+     for(const sign of [1,-1]){
+      const at=y=>.5+sign*((y-lo)/(hi-lo)-.5)
+      const strip=(polygon,y,d)=>mix(polygon,Math.max(0,Math.min(1,at(y)+d)))
+      quad(strip(bottom,y0,-.012),strip(bottom,y0,.012),strip(top,y1,.012),strip(top,y1,-.012),y0*h,y1*h,3)
+     }
     }
    }
   }

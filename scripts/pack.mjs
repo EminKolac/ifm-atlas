@@ -10,7 +10,12 @@ const map=await loadMap(async(name,Type)=>{
  const data=await readFile('public/'+name)
  return Type?new Type(data.buffer.slice(data.byteOffset,data.byteOffset+data.length)):JSON.parse(data)
 })
-const {pos,uv,kind,evidence,tower,indices,offices}=compile(map,JSON.parse(await readFile('model/site.json')),Object.assign({},...await Promise.all(['cameras','east','vakif-views'].map(async id=>JSON.parse(await readFile('public/'+id+'.json'))))))
+const readJSON=async path=>JSON.parse(await readFile(path))
+const cameras=Object.assign({},...await Promise.all(
+ ['cameras','east','vakif-views'].map(id=>readJSON('public/'+id+'.json'))
+))
+cameras.facadeViews=await readJSON('public/full-frame.json')
+const {pos,uv,kind,evidence,tower,indices,offices}=compile(map,await readJSON('model/site.json'),cameras)
 const doc=new Document(),buffer=doc.createBuffer(),primitive=doc.createPrimitive()
 function array(type,data){return doc.createAccessor().setType(type).setArray(data).setBuffer(buffer)}
 const attributes={
