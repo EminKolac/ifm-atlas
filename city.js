@@ -100,7 +100,7 @@ export async function city(scene,map,uni){
   if(k==8)c=vec3(.32,.9,.45);
  }
  if(k==7&&P.y<6.&&length(P.xz)<370.)c*=.94;
- float fog=max(1.-exp(-max(0.,d-650.)*.0013),smoothstep(1150.,1950.,max(abs(P.x),abs(P.z))));
+ float fog=max(1.-exp(-max(0.,d-650.)*(S>.5&&S<1.5?.00032:.0013)),smoothstep(1150.,1950.,max(abs(P.x),abs(P.z))));
  vec3 haze=mix(mix(vec3(.97,.74,.62),vec3(.78,.87,.93),day),vec3(.095,.14,.26),night);
  haze+=vec3(.39,.25,.11)*exp(-distance(eye,normalize(vec3(.31,.016,-1.)))*5.)*(1.-night)*(1.-day);
  gl_FragColor=vec4(mix(c,haze,fog),1.);

@@ -1,4 +1,5 @@
-import {canopy} from './canopy'; import {walking} from './walk'
+import {canopy} from './canopy'
+import {walking} from './walk'
 import {loadMap} from './terrain'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -115,6 +116,7 @@ async function start(){
   }else renderer.render(scene,cam)
   $('#north svg').style.transform='rotate('+(planMode?(innerWidth<innerHeight?Math.PI/4:-Math.PI/4):-controls.getAzimuthalAngle())+'rad)'
   const placed=[]
+  const tools=document.querySelector("aside").getBoundingClientRect()
   // Photo marks use original image coordinates. 3D marks use projected roof centres.
   const west=[[490,145],[672,175],[572,198],[731,211]]
   const shot=$('#scenePhoto img')
@@ -128,7 +130,8 @@ async function start(){
    }
    const gap=mobile()?95:120
    let lift=0
-   while(lift<180&&placed.some(([u,v])=>Math.abs(x-u)<gap&&Math.abs(y-lift-v)<46))lift+=49
+   const overlapsTools=()=>!documentary&&x+gap/2>tools.left&&y-lift-25>tools.top&&y-lift-64<tools.bottom
+   while(lift<180&&(overlapsTools()||placed.some(([u,v])=>Math.abs(x-u)<gap&&Math.abs(y-lift-v)<46)))lift+=49
    el.style.setProperty('--lift',lift+'px')
    el.hidden=(documentary&&!west[i])||(!documentary&&(i===4||i===6)&&placed.some(([u,v])=>Math.abs(x-u)<65&&v<y))||planMode||!labels||index!==0||a.z>1||x<48||x>innerWidth-48||y-lift<125||y>innerHeight-60||lift>=180
    if(!el.hidden){el.style.left=x+'px';el.style.top=y+'px';placed.push([x,y-lift])}
@@ -148,8 +151,8 @@ async function start(){
   $('#readout').hidden=true;$('#picture').hidden=false
   index=(i+titles.length)%titles.length
   const s=sites[index-1],small=mobile()
-  const to=s?new T.Vector3(s[1],s[3]*.49,s[2]):new T.Vector3(75,small?130:166,-28)
-  const offset=s?vector(s[3]*(small?2.36:1.88),map.towers[index-1].az,.25):vector(small?1080:830,-.64,.218)
+  const to=s?new T.Vector3(s[1],s[3]*.49,s[2]):new T.Vector3(small?108:75,small?149:166,-28)
+  const offset=s?vector(s[3]*(small?2.36:1.88),map.towers[index-1].az,.25):vector(small?1260:830,-.64,.218)
   fly(to,to.clone().add(offset),instant||documentary)
   const key=map.towers[index-1]?.photo||'west'
   const img=$('#scenePhoto img')
@@ -288,6 +291,6 @@ async function start(){
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
   ratio=Math.min(devicePixelRatio,1.65);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);if(compare)match();invalidate()
  }
- window.onresize();mode(!new URLSearchParams(location.search).has('model'));$('#loading').hidden=true
+ window.onresize();mode(new URLSearchParams(location.search).has('photo'));$('#loading').hidden=true
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='3B görünüm açılamadı. WebGL 2 desteğini ve bağlantınızı kontrol edin.'})

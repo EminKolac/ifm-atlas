@@ -16,6 +16,8 @@ for(const [width,height] of [[1280,800],[390,844]]){
  await p.waitForSelector('.pin:visible',{timeout:15000})
  await p.waitForTimeout(700)
  const shot=async name=>p.screenshot({path:'/tmp/ifm-'+width+name+'.jpg',quality:88})
+ await p.click('#photos')
+ await p.locator('#scenePhoto img').evaluate(i=>i.decode())
  await shot('')
  await p.click('#picture')
  await p.locator('#original').evaluate(i=>i.decode())

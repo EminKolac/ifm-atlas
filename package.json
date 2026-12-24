@@ -8,7 +8,9 @@
     "build": "vite build --base=./",
     "model": "node scripts/pack.mjs",
     "prebuild": "npm run model",
-    "predev": "npm run model"
+    "predev": "npm run model",
+    "bench": "node scripts/bench.mjs",
+    "outlines": "node scripts/outlines.mjs"
   },
   "type": "module",
   "dependencies": {
