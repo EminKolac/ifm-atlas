@@ -12,6 +12,11 @@ for(const [east,file,total,count,median,max] of views){
  ],{env:{...process.env,EAST:east,COMPARE_REFERENCE:'no',ATLAS_FACES:''}}))
  assert.equal(data.length,total)
  assert(data.every(o=>Number.isFinite(o.projected)))
+ const bank=data.filter(o=>o.tower===0).map(o=>o.error).sort((a,b)=>a-b)
+ assert.equal(bank.length,east==="yes"?7:24)
+ const mid=(bank[(bank.length-1)>>1]+bank[bank.length>>1])/2
+ assert(mid<(east==="yes"?3.5:5.5) && bank.at(-1)<(east==="yes"?77:54))
+ console.log("TCMB",file,mid.toFixed(1),bank.at(-1).toFixed(1))
  const errors=data.filter(o=>o.tower===6).map(o=>o.error).sort((a,b)=>a-b)
  assert.equal(errors.length,count)
  assert(errors[count>>1]<median && errors.at(-1)<max, file+' '+errors)

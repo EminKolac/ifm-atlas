@@ -6,7 +6,7 @@
   "korfez":"https://www.korfezgyo.com.tr/media/rdiksdiw/korfez-gyo-08052026-istanbul-finans-merkezi-ofisleri-degerleme-raporu.pdf"
  },
  "towers":{
-  "1238012472":{"profile":"İFM, kule için 60 kat bildiriyor.","check":"Doğu, kuzeydoğu, batı, güney, Ziraat ve VakıfBank açılarında dış sınır kontrolü yapıldı. Anten ve çatı kademelerinin kotları eksik."},
+  "1238012472":{"profile":"İFM, kule için 60 kat bildiriyor.","check":"Altı açı kontrol edildi. Gövde ve çatı ölçüleri plan ve fotoğraftan türetildi. Üç köşe yapısının kotları fotoğraf yorumudur. Batı köşesinin yüksekliği doğrulanamadı."},
   "1132948418":{"profile":"İFM, iki kule için 46 ve 40 kat, ortak podyum için 8 kat bildiriyor. Avlu yüksekliği 40 m.","check":"Beş açıdaki dış kenarlar incelendi. Avlu yüksekliği podyum yüksekliği olarak kullanılmadı."},
   "1132948419":{"profile":"İFM iki kule arasında farklı seviyelerde beş köprü tanımlıyor. Kuzey kulesinde OSM 40 kat gösteriyor.","check":"Doğu, batı ve Ziraat fotoğrafları incelendi. Bağlantı köprülerinin kat ve kesit ölçüleri eksik."},
   "883278828":{"parcel":"3328/4","certificate":"11.09.2024","basements":7,"podium":7,"upper":38,"total":53,"planPage":53,"groundId":1312252006,"check":"Doğu, güney, batı ve Ziraat açılarında dış kenarlar incelendi. Podyumun kotu eksik."},

@@ -92,3 +92,4 @@ body:has(#evidence[aria-pressed=true]) #picture{display:none}
 #about details{margin-top:14px}#about summary{cursor:pointer}
 #otherBlocks{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
 #otherBlocks dd{margin:0}
+#legend em:nth-of-type(4){color:#c48aff}

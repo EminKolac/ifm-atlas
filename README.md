@@ -9,7 +9,7 @@ Bağımsız bir mimari görselleştirme. Açılışta 3B model gösterilir. Foto
 - **Yürüyüş** için ayak izine dokunun. Bakmak için sürükleyin, WASD veya ekrandaki düğmelerle yürüyün. Esc ile dönün.
 - **Fotoğrafla karşılaştır** düğmesi altı fotoğrafı tahmini çekim açılarından gösterir. Ayırıcıyı kaydırarak modeli fotoğrafla karşılaştırın.
 - **Vaziyet planı** düğmesi dik izdüşüme geçer. Bir noktayı seçerek koordinat, yumuşatılmış Copernicus yüzey yüksekliği ve Sentinel-2 bitki indeksi değerini okuyabilirsiniz. Görüntülenen yükseklik binanın yüksekliği veya güncel zemin kotu değildir.
-- **Katmanlar** görünümünde turkuaz, yüksekliği kayıtlı yapıları, turuncu ise yalnızca izi gösterilen yapıları belirtir. Planda bir yapıya tıklayınca varsa kat ve yükseklik bilgisini görebilirsiniz.
+- **Katmanlar** görünümünde turkuaz, yüksekliği kayıtlı yapıları, mor fotoğraftan kotu çıkarılan bölümleri, turuncu ise yalnızca izi gösterilen yapıları belirtir. Planda bir yapıya tıklayınca varsa kat ve yükseklik bilgisini görebilirsiniz.
 
 ![Yürüyüş](docs/walk.jpg)
 

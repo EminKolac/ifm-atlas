@@ -1,9 +1,10 @@
+import {podium} from './banks/tcmb-podium.js'
 import {tcmb} from './banks/tcmb.js'
 import {ziraat} from './banks/ziraat.js'
 import {halk} from './banks/halk.js'
 import {vakif} from './banks/vakif.js'
 import * as T from 'three'
-export function compile(map,site){
+export function compile(map,site,cameras){
  const {sin,cos,PI,hypot}=Math
  const pos=[],uv=[],kind=[],indices=[],evidence=[]
  let source=0
@@ -63,7 +64,7 @@ export function compile(map,site){
   }
  }
  const [a,b,c,d]=map.plan.transform,at=([u,v])=>[u*a-v*b+c,u*b+v*a+d]
- // Plan classes are a schematic map layer. No inferred podium heights.
+ // Plan classes are a schematic map layer. Podium geometry is built separately.
  fill(site.outline.map(at),.33,16)
  for(const [u,v,r] of map.plan.beds)fill([[u,v],[r,v],[r,v+2],[u,v+2]].map(at),.53,8)
  source=2
@@ -92,7 +93,7 @@ export function compile(map,site){
   // The short tower is inset from its square plinth. Its top and waist
   // use the tower footprint. The bottom meets the mapped outer perimeter.
   const plinth=index===6?map.blocks.find(([id])=>id===922036227)[2]:p
-  create({p,h,index,x,z,scale,plinth,transform:map.plan.transform},{prism,ring,fill,surface,quad,pos,v,indices,kind})
+  create({p,h,index,x,z,scale,plinth,transform:map.plan.transform,cameras},{prism,ring,fill,surface,quad,pos,v,indices,kind})
  }
  for(const [id,h,p] of map.blocks){
   const index=map.towers.findIndex(t=>t.osm===id)
@@ -100,6 +101,10 @@ export function compile(map,site){
    source=1
    const t=map.towers[index]
    buildTower(p,t.h,index,t.x,t.z)
+   if(index===0){
+    source=3
+    podium(map.plan.transform,cameras.north,{prism})
+   }
    targets.set(kind.length,-1)
   }else if(h>0){
    source=1

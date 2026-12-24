@@ -96,6 +96,7 @@ export async function city(scene,map,uni){
  }
  if(evidence>.5){
   if(S>1.5)c=vec3(.83,.46,.18)*(.67+.33*light);
+  if(S>2.5)c=vec3(.77,.54,1.)*(.72+.28*light);
   if(S>.5&&S<1.5)c=vec3(.18,.74,.92)*(.6+.4*light);
   if(k==8)c=vec3(.32,.9,.45);
  }
