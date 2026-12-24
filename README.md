@@ -7,7 +7,7 @@
 Bağımsız bir mimari görselleştirme. Açılışta 3B model gösterilir. Fotoğraf düğmesiyle gerçek batı fotoğrafına geçin. Modelde sürükleyin, tekerlek veya iki parmakla yaklaşın. Yedi kuleden birini seçin veya otomatik turu başlatın. Yön tuşları görünümü değiştirir.
 
 - **Yürüyüş** için ayak izine dokunun. Bakmak için sürükleyin, WASD veya ekrandaki düğmelerle yürüyün. Esc ile dönün.
-- **Fotoğrafla karşılaştır** düğmesi beş fotoğrafı tahmini çekim açılarından gösterir. Ayırıcıyı kaydırarak modeli fotoğrafla karşılaştırın.
+- **Fotoğrafla karşılaştır** düğmesi altı fotoğrafı tahmini çekim açılarından gösterir. Ayırıcıyı kaydırarak modeli fotoğrafla karşılaştırın.
 - **Vaziyet planı** düğmesi dik izdüşüme geçer. Bir noktayı seçerek koordinat, yumuşatılmış Copernicus yüzey yüksekliği ve Sentinel-2 bitki indeksi değerini okuyabilirsiniz. Görüntülenen yükseklik binanın yüksekliği veya güncel zemin kotu değildir.
 - **Katmanlar** görünümünde turkuaz, yüksekliği kayıtlı yapıları, turuncu ise yalnızca izi gösterilen yapıları belirtir. Planda bir yapıya tıklayınca varsa kat ve yükseklik bilgisini görebilirsiniz.
 
@@ -63,6 +63,9 @@ Wikimedia Commons görselleri web için küçültülmüştür. Cephelerde kırpm
 | merkez.jpg | [Hello40339, 10 Nisan 2026](https://commons.wikimedia.org/wiki/File:Central_Bank_of_The_Repubilc_of_Turkey_Tower.jpg) | CC BY-SA 4.0 |
 | dogu.jpg | [Erişim, 11 Ağustos 2024](https://commons.wikimedia.org/wiki/File:Vakıfbank_genel_müdürlüğü.jpg) | CC BY-SA 4.0 |
 | ikiz.jpg | [Ail Subway, 12 Ekim 2024](https://commons.wikimedia.org/wiki/File:TCZB_Kuleleri.jpg) | CC BY-SA 4.0 |
+| east.jpg | [Hello40339, 10 Kasım 2025](https://commons.wikimedia.org/wiki/File:IFM_skyline.jpg) | CC BY-SA 4.0 |
+| k3.jpg | [Hello40339, 16 Mart 2026](https://commons.wikimedia.org/wiki/File:IFC_K3_Block.jpg) | CC BY-SA 4.0 |
+| construction.jpg | [Metuboy, 14 Ekim 2021](https://commons.wikimedia.org/wiki/File:İstanbul_Finance_Center.jpg) | CC BY-SA 4.0 |
 
 ## Geliştirme
 

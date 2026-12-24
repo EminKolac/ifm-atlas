@@ -20,7 +20,10 @@ for(const [width,height] of [[1280,800],[390,844]]){
  await p.locator('#scenePhoto img').evaluate(i=>i.decode())
  await shot('')
  await p.click('#picture')
- await p.locator('#original').evaluate(i=>i.decode())
+ for(const key of ['west','k3','construction','east']){
+  await p.selectOption('#photolist',key)
+  await p.locator('#original').evaluate(i=>i.decode())
+ }
  await p.keyboard.press('Escape')
  await p.click('#model')
  await p.waitForTimeout(350)
@@ -47,7 +50,7 @@ for(const [width,height] of [[1280,800],[390,844]]){
  await shot('plan')
  await p.click('#plan')
  await p.click('#compare')
- for(let angle of ['west','north','south','ziraat','vakif']){
+ for(let angle of ['west','north','south','ziraat','vakif','east']){
   await p.selectOption('#angle',angle)
   await p.locator('#reference').evaluate(i=>i.decode())
   await p.waitForTimeout(250)

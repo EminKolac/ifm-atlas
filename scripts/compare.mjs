@@ -4,12 +4,13 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
+const east=process.argv.includes('--east')
 const ref=process.argv[2]
 if(!ref)throw Error('Harici karşılaştırma için yerel towers.glb yolu gerekli')
 const towers=JSON.parse(readFileSync('public/towers.json'))
 function measure(path,external,y=0,skip=-1){
- const output=execFileSync(process.execPath,['scripts/outlines.mjs',path,'public/cameras.json','--json'],{
-  env:{...process.env,COMPARE_REFERENCE:external?'yes':'no',REFERENCE_Y:String(y),SKIP_TOWER:String(skip),ATLAS_FACES:''},
+ const output=execFileSync(process.execPath,['scripts/outlines.mjs',path,east?'public/east.json':'public/cameras.json','--json'],{
+  env:{...process.env,EAST:east?"yes":"no",COMPARE_REFERENCE:external?'yes':'no',REFERENCE_Y:String(y),SKIP_TOWER:String(skip),ATLAS_FACES:''},
   stdio:['ignore','pipe','pipe']
  })
  return JSON.parse(output)
@@ -19,7 +20,7 @@ function score(observations){
  return {count:n,misses:observations.filter(o=>o.projected==null).length,median:+((d[(n-1)>>1]+d[n>>1])/2).toFixed(1),p95:+d[Math.ceil(n*.95)-1].toFixed(1)}
 }
 const local=measure('public/atlas.glb',false),other=measure(ref,true)
-assert.equal(local.length,84)
+assert.equal(local.length,east?27:84)
 assert.deepEqual(local.map(({key,tower,row,side,observed})=>[key,tower,row,side,observed]),other.map(({key,tower,row,side,observed})=>[key,tower,row,side,observed]))
 console.log('SHA256',createHash('sha256').update(readFileSync(ref)).digest('hex'))
 console.table(towers.map((t,i)=>{
