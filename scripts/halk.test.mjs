@@ -22,12 +22,15 @@ function rows(x,z,view){
  return [...elevations].sort((a,b)=>b-a).map(y=>
   (1-new Vector3(x,y,z).project(camera).y)*view.size[1]/2)
 }
-// Read the far end of the screen and the second photograph separately.
-// Only the east near corner was used to set the screen heights.
+// Photo measurements now constrain both ends. Detect the earlier
+// rectangular outline only when running in comparison mode.
+const legacy=process.argv[2]&&rows(201,4,east).length===6
+const near=legacy?[201,4]:[201.975749,.188092]
+const far=legacy?[231,-26.6]:[227.241066,-25.48717]
 for(const [label,projected,observed,limit] of [
- ['east near',rows(201,4,east),[607,685,704,783,802,881],.01],
- ['east far',rows(231,-26.6,east),[595,675,695,776,796],2],
- ['north',rows(201,4,north),[500,568,586,658,679],7]
+ ['east near',rows(...near,east),[607,685,704,783,802,881],2.6],
+ ['east far',rows(...far,east),[595,675,695,776,796],3.4],
+ ['north',rows(...near,north),[500,568,586,658,679],5.2]
 ]){
  assert(projected.length>=observed.length)
  const errors=observed.map((value,i)=>Math.abs(value-projected[i]))
@@ -38,13 +41,32 @@ for(const [label,projected,observed,limit] of [
  console.log(label,errors.map(e=>e.toFixed(1)),errors.reduce((a,b)=>a+b)/errors.length)
 }
 
+// Display poses have their own errors. Keep the large east offset visible.
+const display=await json('viewer-fit')
+for(const [label,corner,view,observed,max] of [
+ ['east near',near,display.east,[607,685,704,783,802,881],42],
+ ['east far',far,display.east,[595,675,695,776,796],42],
+ ['north',near,display.north,[500,568,586,658,679],3]
+]){
+ const predicted=rows(...corner,view)
+ const mean=observed.reduce((sum,y,i)=>sum+Math.abs(y-predicted[i]),0)/observed.length
+ console.log('Display',label,mean.toFixed(2))
+ if(!process.argv[2])assert(mean<max)
+}
+
 if(!process.argv[2]){
  assert.equal(points.filter(i=>k.getX(i)===57).length,4)
  const counts=new Map()
+ const [dx,dz]=far.map((v,i)=>v-near[i])
+ const offset=i=>(dx*(p.getZ(i)-near[1])-dz*(p.getX(i)-near[0]))/Math.hypot(dx,dz)
+ const rails=new Set(points.filter(i=>k.getX(i)===3&&Math.abs(offset(i)-.41)<.001).map(i=>p.getY(i)))
+ assert.equal(rails.size,12)
+ for(const [x,z] of [[192.203333,-4.530833],[221.847399,-35.476012],near,far]){
+  assert(points.some(i=>k.getX(i)===6&&p.getY(i)===156&&Math.hypot(p.getX(i)-x,p.getZ(i)-z)<.001))
+ }
  for(const i of points){
   if(k.getX(i)!==1)continue
-  const x=p.getX(i)-201,z=p.getZ(i)-4
-  const d=(30*z+30.6*x)/Math.hypot(30,30.6)
+  const d=offset(i)
   if(Math.abs(d-.32)>.001)continue
   const y=p.getY(i).toFixed(2)
   if(!counts.has(y))counts.set(y,new Set())

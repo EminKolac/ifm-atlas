@@ -1,4 +1,4 @@
-"""Register east and Ziraat photographs without feeding the fit into construction."""
+"""Register north, east and Ziraat photographs without feeding the fit into construction."""
 import json
 from pathlib import Path
 
@@ -19,13 +19,14 @@ def residual(camera, sample):
     horizontal = right*np.cos(roll) + up*np.sin(roll)
     vertical = up*np.cos(roll) - right*np.sin(roll)
     xy = np.column_stack([points@horizontal, -points@vertical])*f/(points@front[:,None])
-    delta = xy+[480,640+shift]-sample['marks']
+    center = sample.get('size',[960,1280])[1]/2
+    delta = xy+[480,center+shift]-sample['marks']
     # The tip of the antenna is more distinct than the rounded roof corners.
     delta[0] *= 3
     errors = delta.ravel().tolist()
     for i,j,l,m in sample['lines']:
         dx = f*horizontal[1] - (i-480)*front[1]
-        dy = -f*vertical[1] - (j-640-shift)*front[1]
+        dy = -f*vertical[1] - (j-center-shift)*front[1]
         errors.append(2*(i+(m-j)*dx/dy-l))
     return np.array(errors)
 
@@ -40,6 +41,6 @@ for key, sample in read('model/viewer-landmarks').items():
         [-1600,1,-1000,-4,0,500,-500,-.18], [1800,20,1300,4,.7,4500,500,.18]))
     assert fit.success and np.linalg.matrix_rank(fit.jac)==8
     print(key, 'weighted residual norm', np.linalg.norm(residual(start,sample)), np.linalg.norm(fit.fun))
-    out[key] = dict(size=[960,1280], camera=fit.x.round(9).tolist())
+    out[key] = dict(size=sample.get('size',[960,1280]), camera=fit.x.round(9).tolist())
 
 Path('public/viewer-fit.json').write_text(json.dumps(out)+'\n')

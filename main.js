@@ -367,7 +367,7 @@ async function start(){
  // Use exactly the original observations for the same levels as pack.mjs.
  const construction=Object.assign({},cameraFiles[0],cameraFiles[1])
  const cams=Object.assign({},...cameraFiles)
- for(const key of ['east','ziraat'])cams[key+'-original']={...construction[key],photo:key}
+ for(const key of ['east','ziraat','north'])cams[key+'-original']={...construction[key],photo:key}
  const closeups=await (await fetch('./full-frame.json')).json()
  for(const [name,view] of Object.entries(closeups))cams[name+'-base']=view
  let compare=false

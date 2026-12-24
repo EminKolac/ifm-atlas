@@ -9,7 +9,7 @@ const glb=await readFile(process.argv[2]||'public/atlas.glb')
 const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
 const viewer=process.argv.includes('--viewer')
 const towers=await json('public/towers.json'),rows=await json(process.argv.includes('--vakif-views')?'model/vakif-views.json':process.argv.includes('--north-blocks')?'model/north-edges.json':process.argv.includes('--vakif26')?'model/vakif26.json':process.env.EAST==='yes'?'model/east.json':'model/outlines.json')
-if(viewer)Object.assign(rows,await json('model/east.json'),await json('model/vakif-views.json'),await json('model/vakif26.json'))
+if(viewer&&!process.argv.includes('--north-blocks'))Object.assign(rows,await json('model/east.json'),await json('model/vakif-views.json'),await json('model/vakif26.json'))
 // The left skyline belongs to A behind B. Keep the original assignment
 // available for historical comparisons, without moving any image point.
 if((viewer||process.argv.includes('--reviewed'))&&rows.north){
