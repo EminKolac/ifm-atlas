@@ -6,11 +6,12 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 const json=async path=>JSON.parse(await readFile(path))
 const glb=await readFile(process.argv[2]||'public/atlas.glb')
 const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
-const geo=scene.children[0].geometry
+const towers=await json('public/towers.json'),rows=await json('model/outlines.json')
+const external=process.env.COMPARE_REFERENCE==='yes'
+const geo=external?(await import('./reference.mjs')).reference(scene,towers,(await json('public/map.json')).blocks,Number(process.env.REFERENCE_Y||0),Number(process.env.SKIP_TOWER??-1)):scene.children[0].geometry
 const {position:p,_tower:ids}=geo.attributes
 const idx=geo.index.array,cameras=await json(process.argv[3]||'public/cameras.json')
-const towers=await json('public/towers.json'),rows=await json('model/outlines.json')
-if(process.env.ATLAS_FACES){
+if(!external&&process.env.ATLAS_FACES){
  const triangles=towers.map(()=>[])
  for(let i=0;i<idx.length;i+=3){
   const id=ids.getX(idx[i])

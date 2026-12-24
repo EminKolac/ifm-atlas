@@ -10,7 +10,8 @@
     "prebuild": "npm run model",
     "predev": "npm run model",
     "bench": "node scripts/bench.mjs",
-    "outlines": "node scripts/outlines.mjs"
+    "outlines": "node scripts/outlines.mjs",
+    "compare": "node scripts/compare.mjs"
   },
   "type": "module",
   "dependencies": {

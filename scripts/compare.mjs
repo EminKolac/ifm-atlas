@@ -1,0 +1,31 @@
+// Compare local and separately supplied public benchmark material.
+// Only aggregate edge errors are printed. Never copies external geometry.
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {execFileSync} from 'node:child_process'
+import assert from 'node:assert/strict'
+const ref=process.argv[2]
+if(!ref)throw Error('Harici karşılaştırma için yerel towers.glb yolu gerekli')
+const towers=JSON.parse(readFileSync('public/towers.json'))
+function measure(path,external,y=0,skip=-1){
+ const output=execFileSync(process.execPath,['scripts/outlines.mjs',path,'public/cameras.json','--json'],{
+  env:{...process.env,COMPARE_REFERENCE:external?'yes':'no',REFERENCE_Y:String(y),SKIP_TOWER:String(skip),ATLAS_FACES:''},
+  stdio:['ignore','pipe','pipe']
+ })
+ return JSON.parse(output)
+}
+function score(observations){
+ const d=observations.map(o=>o.error).sort((a,b)=>a-b),n=d.length
+ return {count:n,misses:observations.filter(o=>o.projected==null).length,median:+((d[(n-1)>>1]+d[n>>1])/2).toFixed(1),p95:+d[Math.ceil(n*.95)-1].toFixed(1)}
+}
+const local=measure('public/atlas.glb',false),other=measure(ref,true)
+assert.equal(local.length,84)
+assert.deepEqual(local.map(({key,tower,row,side,observed})=>[key,tower,row,side,observed]),other.map(({key,tower,row,side,observed})=>[key,tower,row,side,observed]))
+console.log('SHA256',createHash('sha256').update(readFileSync(ref)).digest('hex'))
+console.table(towers.map((t,i)=>{
+ const a=score(local.filter(o=>o.tower===i)),b=score(other.filter(o=>o.tower===i))
+ return {tower:t.short,n:a.count,v4:a.median,ref:b.median,v4p95:a.p95,refp95:b.p95}
+}))
+console.log('V4',score(local),'Reference',score(other))
+console.log('Vertical sensitivity',[-7,7].map(y=>[y,score(measure(ref,true,y))]))
+console.log('Omit each registration center',towers.map((_,i)=>score(measure(ref,true,0,i)).median))
