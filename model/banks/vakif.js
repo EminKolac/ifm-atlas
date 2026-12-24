@@ -6,10 +6,10 @@ export const roofTraces=[
  [[517,415],[513,447],[517,481],[489,501],[469,527],[437,523],[405,527],[383,501],[357,481],[361,447],[357,415],[383,394],[405,367],[437,371],[469,367],[489,394]],
  [[709,222],[705,255],[709,288],[681,309],[661,335],[628,330],[596,335],[574,309],[548,288],[552,255],[548,222],[574,201],[596,175],[628,180],[661,175],[681,201]]
 ]
-export function relativeRoof(index,[a,b]){
+export function relativeRoof(index,[a,b],origin){
  const points=roofTraces[index-5]
  const mean=k=>points.reduce((sum,p)=>sum+p[k],0)/points.length
- const u=mean(0),v=mean(1)
+ const [u,v]=origin??[mean(0),mean(1)]
  return points.map(([i,j])=>[(a*(i-u)-b*(j-v))/4,(b*(i-u)+a*(j-v))/4])
 }
 // Visible horizontal joints in vakif.jpg, native 960 x 1280.
@@ -40,6 +40,12 @@ const waist=[0,1].map(k=>inner.reduce((sum,p,i)=>
 export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
  const {fill,surface,quad}=g
  const base=baseLevels(index,transform,cameras)[0]/h
+ // Match the five roof landmarks in the 2024 and 2025 photographs.
+ // The middle of the traced crop is the origin used by vakif-camera.py.
+ const crown=index===5?relativeRoof(index,transform,[437,447]).map(([u,v])=>{
+  const {center:[cx,cz],scale,radians:a}=cameras.vakifCrown
+  return [cx+scale*(u*Math.cos(a)-v*Math.sin(a)),cz+scale*(v*Math.cos(a)+u*Math.sin(a))]
+ }):null
  const roof=index===6?relativeRoof(index,transform):null
  const [rx,rz]=[0,1].map(k=>(Math.max(...p.map(a=>a[k]))-Math.min(...p.map(a=>a[k])))/2)
  // Sample the four mapped extremities rather than scaling the star to
@@ -53,7 +59,16 @@ export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
  const section=(s,t)=>index===5?Array.from({length:16},(_,j)=>{
   const angle=j*Math.PI/8,r=s*(j%2?.9:1)
   const w=Math.min(t/.53,(1-t)/.47)
-  return [x+(waist[0]-x)*w+Math.cos(angle)*rx*r,z+(waist[1]-z)*w+Math.sin(angle)*rz*r]
+  const original=[x+(waist[0]-x)*w+Math.cos(angle)*rx*r,z+(waist[1]-z)*w+Math.sin(angle)*rz*r]
+  if(t<=.75)return original
+  // Connect the old shoulder to the traced plan shape with straight
+  // edges. Keep the same offsets on the glass, joints and diagonals.
+  const tip=crown[(j+1)%16]
+  const radius=.80*(j%2?.9:1)
+  const dx=tip[0]-(x+Math.cos(angle)*rx*radius)
+  const dz=tip[1]-(z+Math.sin(angle)*rz*radius)
+  const blend=(t-.75)/.25
+  return [original[0]+blend*dx,original[1]+blend*dz]
  }):roof.map(([u,v],i)=>{
   const blend=Math.min(1,t/.25)
   return [x+u*s,z+v*s].map((q,j)=>q*blend+foot[i][j]*(1-blend))

@@ -14,6 +14,7 @@ const readJSON=async path=>JSON.parse(await readFile(path))
 const cameras=Object.assign({},...await Promise.all(
  ['cameras','east','vakif-views'].map(id=>readJSON('public/'+id+'.json'))
 ))
+cameras.vakifCrown=await readJSON('model/vakif-crown.json')
 cameras.facadeViews=await readJSON('public/full-frame.json')
 const {pos,uv,kind,evidence,tower,indices,offices}=compile(map,await readJSON('model/site.json'),cameras)
 const doc=new Document(),buffer=doc.createBuffer(),primitive=doc.createPrimitive()
