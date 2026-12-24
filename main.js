@@ -60,7 +60,7 @@ async function start(){
   if(!$('#photo').open)$('#photo').showModal()
  }
  $('#photolist').onchange=e=>showPhoto(e.target.value)
- $('#picture').onclick=()=>{tour(false);if(external())return;showPhoto(map.towers[index-1]?.photo||'west')}
+ $('#picture').onclick=()=>{tour(false);if(external())return;showPhoto(nearbyPhoto||map.towers[index-1]?.photo||'west')}
  $('#photo').onclose=()=>$('#picture').focus()
 
  const pins=sites.map(([name,x,z,h],i)=>{
@@ -72,7 +72,7 @@ async function start(){
  const dots=titles.map((title,i)=>{
   const b=document.createElement('button');b.title=b.ariaLabel=title;b.onclick=()=>select(i);$('#dots').append(b);return b
  })
- let documentary=true
+ let documentary=true,nearbyPhoto=null
  let bridgeMode=false,planMode=false,index=0,labels=true,motion,timer,frame,ratio=1,last=0,slow=0
  const walk=walking(canvas,cam,geometry,map,invalidate,()=>{
   walk.close();select(index,false,true)
@@ -158,7 +158,7 @@ async function start(){
  }
  function select(i,automatic=false,instant=false){
   if(!automatic)tour(false)
-  bridgeMode=false
+  bridgeMode=false;nearbyPhoto=null
   $('#heightSource').textContent='Yükseklik kaydı ↗'
   planMode=false;controls.enabled=!documentary
   $('#plan').ariaPressed='false'
@@ -201,6 +201,47 @@ async function start(){
   $('#picture').setAttribute('aria-label',$('#picture span').textContent)
   $('#home').hidden=!index
   dots.forEach((b,j)=>b.classList.toggle('active',j===index))
+ }
+ function inspectNearby(b,instant=false){
+  const from=controls.target.clone(),position=cam.position.clone()
+  if(documentary)mode(false)
+  select(0,false,true)
+  if(!instant){controls.target.copy(from);cam.position.copy(position)}
+  bridgeMode=true
+  const avg=fn=>b.ring.reduce((sum,p)=>sum+fn(...p),0)/b.ring.length
+  const x=avg(x=>x),z=avg((x,z)=>z),y=avg(map.elevation)
+  nearbyPhoto=b.way===399341138?'palladium':b.way===462300705?'gold':null
+  const angle=nearbyPhoto==='palladium'?.79:nearbyPhoto==='gold'?.18:Math.atan2(x,z)
+  const target=new T.Vector3(x,y+b.height*(mobile()?.34:.46),z)
+  controls.minDistance=12
+  const width=Math.max(...b.ring.map(([u,v])=>Math.hypot(u-x,v-z)))*2
+  const distance=Math.max(width*(mobile()?3.8:1.55),b.height*(mobile()?3.2:2.5))
+  fly(target,target.clone().add(vector(distance,angle,b.height<30?.55:.29)),instant)
+  $('#eyebrow').textContent='Çevre yapısı · '+b.height+' m'+(b.levels?' · '+b.levels+' kat':'')
+  $('h1').textContent=b.name||'OSM '+b.way
+  $('#detail').textContent=nearbyPhoto==='gold'?'Güney cephesi, açıklıklar ve çatı kademeleri 2020 fotoğrafından yorumlandı.':nearbyPhoto==='palladium'?'İki cephe 2021 fotoğrafından uyarlandı. Fotoğrafta çatı kesiliyor.':'Bina sınırı ve kayıtlı yükseklik gösteriliyor. Cephe ayrıntıları doğrulanmadı.'
+  $('#heightSource').hidden=false
+  $('#heightSource').href=b.check||'https://www.openstreetmap.org/way/'+b.way
+  $('#picture').hidden=!nearbyPhoto;$('#compare').hidden=true;$('#home').hidden=false
+  if(nearbyPhoto){
+   $('#picture img').src='./photos/'+nearbyPhoto+'.jpg'
+   $('#picture span').textContent='Cephe fotoğrafı'
+   $('#picture').setAttribute('aria-label','Cephe fotoğrafı')
+  }
+  dots[0].classList.remove('active')
+  invalidate()
+ }
+ for(const b of [...map.buildings.values()].sort((a,b)=>b.height-a.height)){
+  const a=document.createElement('a')
+  a.href='?way='+b.way
+  a.textContent=(b.name||'OSM '+b.way)+' · '+b.height+' m'
+  a.onclick=e=>{
+   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+   e.preventDefault()
+   $('#about').close()
+   inspectNearby(b)
+  }
+  $('#surroundings').append(document.createElement('br'),a)
  }
  function inspectBridge(deck,instant=false){
   const from=controls.target.clone(),position=cam.position.clone()
@@ -304,7 +345,10 @@ async function start(){
    if(bridge)detail=(bridge.name||'Köprü')+' · OSM '+bridge.id+' · geçiş yüksekliği bilinmiyor | '
    else if(office?.externalPhoto)detail=office.name+' · Çatı açıklığı ≈ '+Math.round(office.span)+' m | '
    else if(office)detail=office.short+' · Fotoğraf kotu ≈ '+Math.round(office.h)+' m | '
-   else if(block){
+   else if(block&&map.buildings.has(block[0])){
+    const b=map.buildings.get(block[0])
+    detail=(b.name||'OSM '+b.way)+' · '+b.height+' m | '
+   }else if(block){
     const [id,h,,levels]=block,t=map.towers.find(t=>t.osm===id)
     detail=(t?t.short+' · '+t.h+' m':'OSM '+id+' · '+(h?h+' m':(Number(levels)>0?levels+' kat · ':'')+'yükseklik kaydı yok'))+' | '
    }else if(map.context.some(b=>contains(b[1])))detail='Microsoft · yükseklik kaydı yok | '
@@ -313,6 +357,7 @@ async function start(){
   }
   const hit=pickTower(ray)
   if(typeof hit==='object'){
+   if(hit.nearby)return inspectNearby(hit.nearby)
    if(hit.base!=null)return showBase(hit.base)
    const deck=deckAt(hit)
    if(deck)inspectBridge(deck)
@@ -386,7 +431,9 @@ async function start(){
  if(params.has('way'))index=map.towers.findIndex(t=>t.osm===Number(params.get('way')))+1
  const deck=decks.find(d=>d.id===Number(params.get('way')))
  window.onresize();mode(!deck&&params.has('photo'))
- if(deck)inspectBridge(deck,true)
+ const nearby=map.buildings.get(Number(params.get('way')))
+ if(nearby)inspectNearby(nearby,true)
+ else if(deck)inspectBridge(deck,true)
  else if(!documentary&&params.get('base')==='1'&&[6,7].includes(index))showBase(index-1,true)
  const wing=Number(params.get('wing'))
  if(!documentary&&((index===4&&[1,2].includes(wing))||(index===5&&wing===1)))showWing(index-1,wing-1)

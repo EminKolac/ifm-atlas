@@ -2,6 +2,8 @@
 
 [İstanbul Finans Merkezi’ni 3B keşfet](https://eminkolac.github.io/ifm-atlas/?model=1) · [Fotoğraf turu](https://eminkolac.github.io/ifm-atlas/?photo=1) · [V4 karşılaştırması](docs/v4.md)
 
+[Andromeda Gold](https://eminkolac.github.io/ifm-atlas/?way=462300705) · [Palladium Tower](https://eminkolac.github.io/ifm-atlas/?way=399341138)
+
 [Google Earth için KML](https://eminkolac.github.io/ifm-atlas/ifm.kml) · [GeoJSON](https://eminkolac.github.io/ifm-atlas/ifm.geojson) · [Overture ve harita kaynakları](docs/geodata.md)
 
 ![Kampüs panoraması](public/preview.jpg)
@@ -27,7 +29,7 @@ Verilere 24 Aralık 2026 tarihinde erişildi. Koordinat başlangıcı 41.001° K
 | Katman | Veri ve yöntem |
 | --- | --- |
 | Bina ve ulaşım | [© OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright). [map.json](public/map.json) içindeki 2.413 yapı veya yapı parçası, 1.174 yol kesiti ve 120 yeşil alan poligonu [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) kapsamında. Yol çizgilerinde genişlik kaydı yok. 11 köprü tabliyesi ayrıca [OSM poligonlarından](model/decks.json) çizilir. Viyadüğün sekiz bağlantısındaki çizim kalınlığı bitişik tabliyeden gelir. Diğer çizgiler simgeseldir. Kampüs çevresinde ayrıca mimari plandan elle çizilen yol yüzeyleri bulunur. Yol sınıfına göre değişen filtre mesafesi yalnızca çevre verisini ayıklamada kullanılır. |
-| Çevre | [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) Türkiye 120323223 karosu, 23 Şubat 2026. [CDLA Permissive 2.0](docs/CDLA-Permissive-2.0.txt). OSM yolları ve yapıları ile kesişmeyen 9.753 ek iz. Seçilen Microsoft izlerinde geçerli yükseklik yoktu. OSM kesitinde 45 metre kaydı ve bunların dışında 107 pozitif kat sayısı var. Yedi kule ve 44 diğer OSM yapısı üç boyutlu. Yüksekliği eksik kalan 12.115 iz yükseltilmedi. |
+| Çevre | [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints) Türkiye 120323223 karosu, 23 Şubat 2026. [CDLA Permissive 2.0](docs/CDLA-Permissive-2.0.txt). OSM yolları ve yapıları ile kesişmeyen 9.753 ek iz. Seçilen Microsoft izlerinde geçerli yükseklik yoktu. OSM kesitinde 45 metre kaydı ve bunların dışında 107 pozitif kat sayısı var. Ek çevre katmanıyla metre kaydı bulunan yapı sayısı 45’ten 53’e çıktı. Kat sayısından yükseklik türetilmedi. |
 | Arazi | [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) 2021 sürümü N40E029 ve N41E029. 4×4 km, 25 m örnek aralığı, 161×161 hücre. Kaynak yaklaşık 30 m çözünürlüklü yüzey modelidir. Medyan ve Gauss süzgeçleri uygulanmıştır. Merkezde 83,9 m kabul edilen platforma yumuşak geçiş yapılır. Bu kot için [Ömer Tekin’in proje notları](https://github.com/omertekin2002/ifm#campus-builder) esas alındı. Özgün arazinin her noktası bilinmiyor. |
 | Yeşil alanlar | [SP Architects](https://spdo.com.tr/project/istanbul-financial-center/) vaziyet planında 13 kontrol noktasıyla yerel dönüşüm. Renk sınıflandırmasından yaklaşık 33.310 m² aday alan çıkarıldı. Bu değer tasarım planına aittir. [Onur Peyzaj](https://www.onurpeyzaj.com/projeler/istanbul-finans-merkezi) uygulama fotoğrafları görsel kontrol için incelendi. Plan ve firma fotoğrafları dağıtılmıyor. |
 | Bitki indeksi | [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/) S2A_35TPF_20250722_0_L2A, 22 Temmuz 2025, B02, B03, B04 ve B08. Renkler görüntüleme için ölçeklendi. 10 m çözünürlükte NDVI, 0–1 aralığına kırpılmış. Contains modified Copernicus Sentinel data 2025. |
@@ -83,6 +85,8 @@ Wikimedia Commons görselleri web için küçültülmüştür. Cephelerde kırpm
 | ikiz.jpg | [Ail Subway, 12 Ekim 2024](https://commons.wikimedia.org/wiki/File:TCZB_Kuleleri.jpg) | CC BY-SA 4.0 |
 | east.jpg | [Hello40339, 10 Kasım 2025](https://commons.wikimedia.org/wiki/File:IFM_skyline.jpg) | CC BY-SA 4.0 |
 | k3.jpg | [Hello40339, 16 Mart 2026](https://commons.wikimedia.org/wiki/File:IFC_K3_Block.jpg) | CC BY-SA 4.0 |
+| gold.jpg | [Artemco, 2 Kasım 2020](https://commons.wikimedia.org/wiki/File:Andromeda_Gold.jpg) | CC BY-SA 4.0 |
+| palladium.jpg | [Maurice Flesier, 26 Nisan 2021](https://commons.wikimedia.org/wiki/File:Palladium_Tower.jpg) | CC BY-SA 4.0 |
 | construction.jpg | [Metuboy, 14 Ekim 2021](https://commons.wikimedia.org/wiki/File:İstanbul_Finance_Center.jpg) | CC BY-SA 4.0 |
 
 ## Geliştirme

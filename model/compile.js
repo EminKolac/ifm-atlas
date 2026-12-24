@@ -1,3 +1,4 @@
+import {skylineBuilding} from './skyline.js'
 import {halkPodium} from './banks/halk-podium.js'
 import {halkB} from './banks/halk-b.js'
 import {buildGardens} from "./gardens.js"
@@ -138,7 +139,10 @@ export function compile(map,site,cameras){
   }else if(h>0){
    source=1
    const ys=p.map(pt=>elev(...pt))
-   prism(p,Math.min(...ys)-.5,ys.reduce((a,b)=>a+b,0)/ys.length+h,0)
+   const level=ys.reduce((a,b)=>a+b,0)/ys.length
+   const extra=map.buildings.get(id)
+   if(extra)skylineBuilding(extra,p,level,Math.min(...ys)-.5,{prism,quad,fill})
+   else prism(p,Math.min(...ys)-.5,level+h,0)
   }else{
    source=2
    print(p,13,.44)

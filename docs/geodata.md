@@ -39,3 +39,22 @@ python3 scripts/overture.py --cache /tmp/ifm-overture
 ## Bahçe katmanı
 
 [Kuzey ve teras bahçelerini indir](https://eminkolac.github.io/ifm-atlas/gardens.geojson). GeoJSON içindeki `kind` alanı `beds` için bitki yataklarını, `paving` için alt döşemeyi ve `walk` için yürüyüş denemelerinde kullanılan hatları gösterir. Döşeme yer yer yatakların altına girer. Net yüzey için yatakların birleşimi döşemeden çıkarılmalıdır. Saha navigasyonu için doğrulanmadı.
+
+## Genişletilmiş çevre
+
+[Overture Buildings 2026-12-16.0, karo 00220](https://stac.overturemaps.org/2026-12-16.0/buildings/building/00220/00220.json) içinde 29,085–29,133° D ve 40,983–41,019° K aralığı tarandı. Yükseklik içeren 52 OSM bina kaydının 45’i ilk kesitte bulunuyordu. Yedi yeni sınır eklendi. Andromeda Gold’un mevcut sınırına ayrıca yükseklik atandı. [Ek veri](../public/skyline.json) içinde Overture kaynaklı kayıtların sürümü ve GERS kimliği bulunuyor. Bina verisi © [OpenStreetMap katkıcıları, ODbL](https://www.openstreetmap.org/copyright). Overture aynı kaydı aktardığında ikinci bağımsız ölçüm sayılmadı.
+
+| OSM sınırı ve kayıt adı | Yükseklik (m) | Cephe kontrolü |
+|---|---:|---|
+| [Andromeda Gold](https://www.openstreetmap.org/way/462300705) | [181](https://www.skyscrapercenter.com/istanbul/andromeda-gold/13689) | [Güneyden görünüm](https://commons.wikimedia.org/wiki/File:Andromeda_Gold.jpg), iki açıklık ve kademeli tepe |
+| [Palladium Tower](https://www.openstreetmap.org/way/399341138) | [180](https://www.skyscrapercenter.com/istanbul/palladium-tower/14348) | [Güneydoğudan görünüm](https://commons.wikimedia.org/wiki/File:Palladium_Tower.jpg), köşede buluşan iki yüz |
+| [B Blok Beste](https://www.openstreetmap.org/way/1147869237) | 150 | Yok |
+| [A Blok Arya](https://www.openstreetmap.org/way/1147869238) | 125 | Yok |
+| [C Blok Opera](https://www.openstreetmap.org/way/1147869239) | 100 | Yok |
+| [Güncel Harita Mühendislik](https://www.openstreetmap.org/way/621785107) | 11 | Yok |
+| [İsimsiz yapı](https://www.openstreetmap.org/way/630135020) | 15 | Yok |
+| [Krosgen Biyoteknoloji](https://www.openstreetmap.org/way/1031052660) | 15 | Yok |
+
+Palladium için OSM ve Skyscraper Center 180 m değerinde uyuşuyor. [Demsar](https://demsar.com.tr/palladiumtower.html) 182 m ve 45 kat, [Tahincioğlu](https://www.tahincioglu.com/palladium-tower/hakkinda.php) 42 ofis katı veriyor. Model 180 m kullanıyor. Kat tanımları ve ölçüm başlangıçları eşit kabul edilmedi. İki fotoğrafın 500 piksel genişliğindeki sürümleri cephelere uyarlandı. Bu uyarlamalar da [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) kapsamındadır. Fotoğraf üzerindeki oranlar ve görünmeyen yüzler için saha ölçümü yok. Son altı satır yalnız harita kütlesi, adlar kaynak etiketleridir.
+
+Proje kökünde Shapely 2 ve DuckDB 1.4.5 ile `python3 scripts/skyline.py /tmp/ifm-20261216-00220.json` çalıştırılır. İlk çalıştırma httpfs ile kayıtları indirir, sonraki çalıştırmalar aynı dosyayı okur. Sekiz Microsoft izinden çakışmalar çıkarılır ve kalan 14 parça alan korunumu açısından denetlenir. Parçalar ayrı bina sayılmaz. Ardından `npm run build` ve `npm test` çalıştırılır.

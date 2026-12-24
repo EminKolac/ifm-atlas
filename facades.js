@@ -19,20 +19,22 @@ const faces=[
  ['vakif',1280,[447,1065,595,1087,450,1147,600,1158]],
  ['east',1280,[304,917,419,911,304,946,419,943]],
  // West podium of Halkbank A.
- ['ziraat',1280,[808,993,779,986,813,1071,784,1071]]
+ ['ziraat',1280,[808,993,779,986,813,1071,784,1071]],
+ ['gold',800,[0,0,500,0,0,800,500,800],500],
+ ['palladium',653,[0,0,500,0,0,653,500,653],500]
 ]
 // Each photograph needs one sampler even when several patches use it.
 const sampler=faces.map(([name])=>faces.findIndex(([photo])=>photo===name))
 export async function materials(uni){
  const cache=new Map()
  const loader=new T.TextureLoader()
- await Promise.all(faces.map(async ([photo,size,corners],i)=>{
+ await Promise.all(faces.map(async ([photo,size,corners,width=960],i)=>{
   if(!cache.has(photo))cache.set(photo,loader.loadAsync('./photos/'+photo+'.jpg'))
   const tex=await cache.get(photo)
   tex.anisotropy=4
   if(i===sampler[i])uni['tex'+i]={value:tex}
-  uni['upper'+i]={value:new T.Vector4(...corners.slice(0,4).map((c,j)=>j%2?1-c/size:c/960))}
-  uni['lower'+i]={value:new T.Vector4(...corners.slice(4).map((c,j)=>j%2?1-c/size:c/960))}
+  uni['upper'+i]={value:new T.Vector4(...corners.slice(0,4).map((c,j)=>j%2?1-c/size:c/width))}
+  uni['lower'+i]={value:new T.Vector4(...corners.slice(4).map((c,j)=>j%2?1-c/size:c/width))}
  }))
 }
 export const samples=faces.map((_,i)=>(i===sampler[i]?`uniform sampler2D tex${i}; `:'')+`uniform vec4 upper${i},lower${i};`).join('\n')+`

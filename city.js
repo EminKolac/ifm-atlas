@@ -80,6 +80,28 @@ export async function city(scene,map,uni){
   if(k==42)color=vec3(.5,.54,.56);
   else color=mix(color,vec3(.74,.74,.69),max(border,paint));
   c=color*ambient*(.82+.3*light);
+ }else if(k==67){
+  float q=U.y*(712.-14.)/(14.+717.);
+  float row=(712.-717.*q)/(1.+q);
+  float margin=126.-(row-77.)*.172;
+  float x=mix(margin,507.-margin,clamp(U.x,.015,.985));
+  c=facade(14,vec2(x/500.,1.-row/800.))*ambient*(.86+.24*light);
+ }else if(k==68){
+  c=mix(vec3(.29,.25,.21),vec3(.72,.63,.41),light)*ambient;
+ }else if(k==69||k==70){
+  // Rows on the common corner. The top of the photo is cropped.
+  float q=U.y*(584.-62.)/(62.+530.);
+  float row=(584.-530.*q)/(1.+q);
+  float middle=216.+row*.024;
+  float l=.74*row+151.,r=.8*row+120.;
+  vec2 left=vec2(152.-l*.089,l);
+  vec2 right=vec2(301.+r*.182,r);
+  vec2 edge=vec2(middle,row);
+  vec2 pixel=k==69?mix(left,edge,U.x):mix(edge,right,U.x);
+  c=facade(15,vec2(pixel.x/500.,1.-pixel.y/653.))*ambient*(.84+.31*light);
+ }else if(k==66||k==71){
+  // Context masses have no surveyed openings. Keep the distinction visible.
+  c=mix(vec3(.29,.37,.44),vec3(.64,.69,.72),.16+.65*light+.19*abs(n.y))*ambient;
  }else if(k==64){
   // West wing seen obliquely beside the tower in ziraat.jpg.
   c=facade(13,clamp(U,.001,.999))*ambient*(.91+.24*light);
@@ -247,7 +269,8 @@ export async function city(scene,map,uni){
   if(k==8||k==45)c=vec3(.32,.9,.45);
  }
  if(k==7&&P.y<6.&&length(P.xz)<370.)c*=.94;
- float fog=max(1.-exp(-max(0.,d-650.)*(S>.5&&S<1.5?.00032:.0013)),smoothstep(1150.,1950.,max(abs(P.x),abs(P.z))));
+ float fog=max(1.-exp(-max(0.,d-650.)*(S>.5&&S<1.5?.00032:.0013)),smoothstep(1150.,1950.,max(abs(P.x),abs(P.z)))*smoothstep(250.,900.,d));
+ if(k>=66&&k<=71)fog=1.-exp(-max(0.,d-650.)*.00032);
  vec3 haze=mix(mix(vec3(.97,.74,.62),vec3(.78,.87,.93),day),vec3(.095,.14,.26),night);
  haze+=vec3(.39,.25,.11)*exp(-distance(eye,normalize(vec3(.31,.016,-1.)))*5.)*(1.-night)*(1.-day);
  gl_FragColor=vec4(mix(c,haze,fog),1.);
@@ -258,6 +281,12 @@ export async function city(scene,map,uni){
   const hit=ray.intersectObject(mesh,false)[0]
   if(hit){
    const kind=geo.attributes._kind.getX(hit.face.a)
+   if(kind===67||kind===68)return {nearby:map.buildings.get(462300705)}
+   if(kind>=69&&kind<=71)return {nearby:map.buildings.get(399341138)}
+   if(kind===66){
+    const x=geo.attributes.position.getX(hit.face.a),z=geo.attributes.position.getZ(hit.face.a)
+    for(const b of map.buildings.values())if(b.ring.some(([u,v])=>Math.hypot(x-u,z-v)<.001))return {nearby:b}
+   }
    if(kind>=48&&kind<=53)return {base:geo.attributes._tower.getX(hit.face.a)-1}
    if(kind>=38&&kind<=41)return hit.point
   }
