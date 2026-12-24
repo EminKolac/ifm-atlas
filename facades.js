@@ -17,8 +17,12 @@ const faces=[
  ['north',960,[699,660,746,666,713,803,760,805]],
  // Exposed long elevations of the low glass wings.
  ['vakif',1280,[447,1065,595,1087,450,1147,600,1158]],
- ['east',1280,[304,917,419,911,304,946,419,943]]
+ ['east',1280,[304,917,419,911,304,946,419,943]],
+ // West podium of Halkbank A.
+ ['ziraat',1280,[808,993,779,986,813,1071,784,1071]]
 ]
+// Each photograph needs one sampler even when several patches use it.
+const sampler=faces.map(([name])=>faces.findIndex(([photo])=>photo===name))
 export async function materials(uni){
  const cache=new Map()
  const loader=new T.TextureLoader()
@@ -26,14 +30,14 @@ export async function materials(uni){
   if(!cache.has(photo))cache.set(photo,loader.loadAsync('./photos/'+photo+'.jpg'))
   const tex=await cache.get(photo)
   tex.anisotropy=4
-  uni['tex'+i]={value:tex}
+  if(i===sampler[i])uni['tex'+i]={value:tex}
   uni['upper'+i]={value:new T.Vector4(...corners.slice(0,4).map((c,j)=>j%2?1-c/size:c/960))}
   uni['lower'+i]={value:new T.Vector4(...corners.slice(4).map((c,j)=>j%2?1-c/size:c/960))}
  }))
 }
-export const samples=faces.map((_,i)=>`uniform sampler2D tex${i}; uniform vec4 upper${i},lower${i};`).join('\n')+`
+export const samples=faces.map((_,i)=>(i===sampler[i]?`uniform sampler2D tex${i}; `:'')+`uniform vec4 upper${i},lower${i};`).join('\n')+`
  vec3 facade(int id,vec2 st){
  `+faces.map((_,i)=>`if(id==${i}){
  vec4 ab=mix(lower${i},upper${i},st.y);
- return texture2D(tex${i},mix(ab.xy,ab.zw,st.x)).rgb;
+ return texture2D(tex${sampler[i]},mix(ab.xy,ab.zw,st.x)).rgb;
  }`).join('\n')+`return vec3(.5);}`

@@ -80,6 +80,24 @@ export async function city(scene,map,uni){
   if(k==42)color=vec3(.5,.54,.56);
   else color=mix(color,vec3(.74,.74,.69),max(border,paint));
   c=color*ambient*(.82+.3*light);
+ }else if(k==64){
+  // West wing seen obliquely beside the tower in ziraat.jpg.
+  c=facade(13,clamp(U,.001,.999))*ambient*(.91+.24*light);
+ }else if(k==65){
+  // Southern screen in November 2025. The foreground partially obscures the lower right.
+  vec2 pixel=mix(mix(vec2(335.,940.),vec2(440.,934.),U.x),
+                 mix(vec2(335.,849.),vec2(439.,829.),U.x),U.y);
+  c=texture2D(tex3,vec2(pixel.x/960.,1.-pixel.y/1280.)).rgb;
+  c*=ambient*(.94+.22*light);
+ }else if(k==63){
+  c=vec3(.48,.48,.46)*ambient;
+ }else if(k==62){
+  vec2 pixel=mix(mix(vec2(36.,833.),vec2(118.,836.),U.x),
+                 mix(vec2(49.,754.),vec2(128.,758.),U.x),U.y);
+  c=texture2D(tex8,vec2(pixel.x/960.,1.-pixel.y/960.)).rgb*ambient*(.92+.24*light);
+ }else if(k==61){
+  c=mix(vec3(.10,.15,.20),vec3(.46,.58,.67),smoothstep(-.5,.6,r.y))*ambient*(.85+.38*light);
+  c+=vec3(.18,.16,.12)*pow(max(0.,dot(r,normalize(vec3(.31,.05,-1.)))),14.)*day;
  }else if(k==60){
   // Stone fascia directly from the south photograph.
   vec2 pixel=mix(mix(vec2(409.,368.),vec2(301.,312.),U.x),

@@ -1,3 +1,4 @@
+import {halkPodium} from './banks/halk-podium.js'
 import {halkB} from './banks/halk-b.js'
 import {buildGardens} from "./gardens.js"
 import {vakifPodium} from './banks/vakif-podium.js'
@@ -123,6 +124,9 @@ export function compile(map,site,cameras){
    if(index===0){
     source=3
     podium(map.plan.transform,cameras.north,{prism})
+   }else if(index===3||index===4){
+    source=3
+    halkPodium(map,index,cameras,{prism,quad,fill})
    }else if(index===5||index===6){
     source=3
     vakifPodium(index,map.plan.transform,cameras,{prism,quad,fill})

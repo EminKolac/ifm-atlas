@@ -1,3 +1,4 @@
+import {wings} from './model/banks/halk-podium'
 import {bases,baseLevels,sitePoint} from './model/banks/vakif-podium'
 import {alignPhoto} from './photo-camera'
 import {decks,deckAt,section} from './model/bridges'
@@ -358,6 +359,17 @@ async function start(){
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
   ratio=Math.min(devicePixelRatio,1.65);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);if(compare)match();invalidate()
  }
+ function showWing(i,j){
+  const {ring,roof}=wings(map,i,cams)[j]
+  const [a,b]=i===4?[ring[2],ring[3]]:[ring[0],ring[1]]
+  const target=new T.Vector3((a[0]+b[0])/2,roof*.54,(a[1]+b[1])/2)
+  const angle=i===4?1.92:j===0?-1.69:-.21
+  const eye=target.clone().add(vector(mobile()?133:101,angle,i===4?.38:.27))
+  select(i+1,false,true)
+  fly(target,eye,true)
+  $('#eyebrow').textContent='Podyum · Fotoğraftan hesaplanan kot'
+  $('#detail').textContent='Kanat üstü ≈ '+Math.round(roof)+' m. Örtülü bölümler ve kat yükseklikleri doğrulanmadı.'
+ }
  function showBase(i,instant=false){
   const [l,,r,b]=bases[i-5].deck
   tour(false);motion=null
@@ -376,6 +388,8 @@ async function start(){
  window.onresize();mode(!deck&&params.has('photo'))
  if(deck)inspectBridge(deck,true)
  else if(!documentary&&params.get('base')==='1'&&[6,7].includes(index))showBase(index-1,true)
+ const wing=Number(params.get('wing'))
+ if(!documentary&&((index===4&&[1,2].includes(wing))||(index===5&&wing===1)))showWing(index-1,wing-1)
  const startAt=Number(params.get('walk'))
  if(!params.has('way')&&!params.has('photo')&&Number.isInteger(startAt)&&startAt>0&&startAt<=$('#walkPlace').length){
   $('#walkPlace').selectedIndex=startAt-1

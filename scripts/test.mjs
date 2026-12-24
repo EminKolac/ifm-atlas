@@ -84,7 +84,7 @@ for(const [width,height] of [[1280,800],[390,844]]){
   names.add(await p.textContent('h1'))
   await p.click('#recordButton')
   assert.equal(await p.textContent('#recordTitle'),await p.textContent('h1'))
-  assert.equal(await p.locator('#recordLinks a').count(),[3,4,6].includes(i)?6:[1,2,5].includes(i)?5:3)
+  assert.equal(await p.locator('#recordLinks a').count(),i===3?9:i===4?8:i===6?6:[1,2,5].includes(i)?5:3)
   await p.keyboard.press('Escape')
   if(i>=7){
    assert(await p.isHidden('#heightSource'))
@@ -186,6 +186,12 @@ for(const [width,height] of [[1280,800],[390,844]]){
   await p.waitForSelector('#loading',{state:'hidden'})
   assert.match(await p.textContent('#detail'),new RegExp('Platform ≈ '+level+' m'))
   await p.waitForTimeout(450);await shot('base'+level)
+ }
+ for(const [id,wing,level] of [[883278828,1,27],[883278828,2,36],[922036232,1,37]]){
+  await p.goto(new URL('?way='+id+'&wing='+wing,direct).href)
+  await p.waitForSelector('#loading',{state:'hidden'})
+  assert.match(await p.textContent('#detail'),new RegExp('Kanat üstü ≈ '+level+' m'))
+  await p.waitForTimeout(450);await shot('wing'+level)
  }
  assert.deepEqual(errors,[]);console.log(width,'OK')
  await p.close()

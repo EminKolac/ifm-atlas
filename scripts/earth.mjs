@@ -1,5 +1,5 @@
 // Export the model's own registration, with no imagery or inferred altitudes.
-import {writeFile} from 'node:fs/promises'
+import {writeFile,readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const xy=([x,z])=>[+(29.109+x/84135).toFixed(7),+(41.001-z/111060).toFixed(7)]
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -56,4 +56,30 @@ export async function exportGardens(transform){
   for(const [name,p,q] of group.paths)feature('walk',name,{type:'LineString',coordinates:[locate(p),locate(q)]})
  }
  await writeFile('public/gardens.geojson',JSON.stringify({type:'FeatureCollection',features}))
+}
+
+// These wings are interpreted envelopes. Keep them apart from mapped towers.
+export async function exportHalk(map,cameras){
+ const {wings}=await import('../model/banks/halk-podium.js')
+ const {towers,sources}=JSON.parse(await readFile('model/register.json'))
+ const features=[]
+ for(const index of [3,4]){
+  const tower=map.towers[index],record=towers[tower.osm]
+  for(const [j,{ring,roof}] of wings(map,index,cameras).entries()){
+   const path=ring.map(xy)
+   closeRing(path)
+   const photo=index===4?'north':j?'south':'ziraat'
+   const properties={
+    name:tower.short+' · '+(j+1),tower:tower.osm,ground:record.groundId,
+    source:'https://www.openstreetmap.org/way/'+record.groundId,
+    plan:sources.halk2022+'#page='+(index===4?55:52),
+    photo:'https://commons.wikimedia.org/wiki/File:'+map.photos[photo][1],
+    roofApproxM:+roof.toFixed(1),datum:'Model plaza zemini',
+    note:'Kısmi podyum. Sınır plan yorumudur. Yükseklik fotoğraftan hesaplandı.',
+    credit:'© OpenStreetMap katkıcıları (ODbL) · Halk GYO · '+map.photos[photo][0]
+   }
+   features.push({type:'Feature',properties,geometry:{type:'Polygon',coordinates:[path]}})
+  }
+ }
+ await writeFile('public/halk-podiums.geojson',JSON.stringify({type:'FeatureCollection',features}))
 }

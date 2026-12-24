@@ -41,6 +41,12 @@ export function records(towers){
    nav.append(link('Bazayı yakından gör','?way='+t.osm+'&base=1'),link('Werner Sobek · Baza ve cepheler',sources.sobek))
    if(t.osm===922036226)nav.append(link('Vakıf GYO · B Blok, s. 19 ve 29',sources.vakifB+'#page=29'))
   }
+  if(d.groundId){
+   nav.append(link('Podyum sınırı · OSM '+d.groundId,'https://www.openstreetmap.org/way/'+d.groundId))
+   const url='?way='+t.osm+'&wing='
+   if(t.osm===883278828)nav.append(link('Batı kanadı',url+'1'),link('Güney kanadı',url+'2'))
+   else nav.append(link('Podyumu yakından gör',url+'1'))
+  }
   if(d.parcel)nav.append(link('Halk GYO · Kat dağılımı, s. 10',sources.halk2026+'#page=10'),link('Kullanma izni, s. 22',sources.halk2026+'#page=22'),link('Tip kat planı, PDF s. '+d.planPage,sources.halk2022+'#page='+d.planPage))
   panel.showModal()
  }
