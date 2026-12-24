@@ -37,11 +37,12 @@ async function start(){
  c+=vec3(.39,.25,.11)*(exp(-s*5.)+1.-smoothstep(.016,.018,s))*(1.-night)*(1.-day);
  gl_FragColor=vec4(c,1.);}`
  })))
- const map=await loadMap()
+ const [map,offices]=await Promise.all([loadMap(),fetch('./offices.json').then(r=>r.json())])
+ map.towers.push(...offices)
  const [{pick:pickTower,geometry}]=await Promise.all([city(scene,map,uni),materials(uni),canopy(scene,map,uni)])
  const setRecord=records(map.towers)
  document.getElementById('recordButton').addEventListener('click',()=>tour(false))
- const sites=map.towers.map(t=>[t.short,t.x,t.z,t.h,t.name,t.h.toLocaleString('tr-TR')+' m',t.note])
+ const sites=map.towers.map(t=>[t.short,t.x,t.z,t.h,t.name,t.derived?'Fotoğraf kotu · ≈ '+Math.round(t.h)+' m':t.h.toLocaleString('tr-TR')+' m',t.note])
  const credit=(key,anchor)=>{
   const [author,file,date]=map.photos[key]
   anchor.textContent=author+' · '+date+' · '+(key==='west'?'CC0':'CC BY-SA 4.0')+' ↗'
@@ -155,7 +156,7 @@ async function start(){
   index=(i+titles.length)%titles.length
   const s=sites[index-1],small=mobile()
   const to=s?new T.Vector3(s[1],s[3]*.49,s[2]):new T.Vector3(small?108:75,small?149:166,-28)
-  const offset=s?vector(s[3]*(small?2.36:1.88),map.towers[index-1].az,.25):vector(small?1260:830,-.64,.218)
+  const offset=s?vector(s[3]*(map.towers[index-1].derived?(small?3.05:2.35):(small?2.36:1.88)),map.towers[index-1].az,.25):vector(small?1260:830,-.64,.218)
   fly(to,to.clone().add(offset),instant||documentary)
   const key=map.towers[index-1]?.photo||'west'
   const img=$('#scenePhoto img')
@@ -166,14 +167,14 @@ async function start(){
    img.parentElement.style.setProperty('--plate','url("'+img.src+'")')
   }
   img.alt=titles[index]
-  img.style.setProperty('--focus',(['68%','50%','84%','26%','25%','10%','50%','81%'])[index])
+  img.style.setProperty('--focus',map.towers[index-1]?.focus??(['68%','50%','84%','26%','25%','10%','50%','81%'])[index])
   credit(key,$('#attribution'))
   $('h1').textContent=titles[index]
   $('#eyebrow').textContent=s?s[5]:(documentary?'İstanbul · Batı görünümü':'3B görselleştirme · İstanbul')
   $('#detail').textContent=s?s[6]:''
   setRecord(index)
-  $('#heightSource').hidden=!s
-  if(s)$('#heightSource').href='https://www.skyscrapercenter.com/building/'+map.towers[index-1].link
+  $('#heightSource').hidden=!s||!!map.towers[index-1]?.derived
+  if(s&&!map.towers[index-1].derived)$('#heightSource').href='https://www.skyscrapercenter.com/building/'+map.towers[index-1].link
   $('#picture img').src='./photos/'+(map.towers[index-1]?.photo||'west')+'.jpg'
   $('#picture span').textContent=s?'Cephe fotoğrafı':'Fotoğraf arşivi'
   $('#home').hidden=!index
@@ -244,7 +245,9 @@ async function start(){
    }
    const block=map.blocks.find(b=>contains(b[2]))
    let detail=''
-   if(block){
+   const office=offices.find(o=>contains(o.envelope))
+   if(office)detail=office.short+' · Fotoğraf kotu ≈ '+Math.round(office.h)+' m | '
+   else if(block){
     const [id,h,,levels]=block,t=map.towers.find(t=>t.osm===id)
     detail=(t?t.short+' · '+t.h+' m':'OSM '+id+' · '+(h?h+' m':(Number(levels)>0?levels+' kat · ':'')+'yükseklik kaydı yok'))+' | '
    }else if(map.context.some(b=>contains(b[1])))detail='Microsoft · yükseklik kaydı yok | '

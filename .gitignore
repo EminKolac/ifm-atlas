@@ -3,3 +3,4 @@ dist/
 .DS_Store
 
 public/atlas.glb
+public/offices.json

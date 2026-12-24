@@ -78,6 +78,16 @@ export async function city(scene,map,uni){
   }
   if(k==17)c=vec3(.1,.62,.75);
   if(k==10)c=vec3(.59,.55,.49);
+  if(k==11){
+   float f=U.x*.72;
+   float frame=1.-smoothstep(.015,.055,abs(fract(f)-.5));
+   float rail=1.-smoothstep(.018,.055,abs(fract(U.y*.24)-.5));
+   float sky=.5+.5*clamp(r.y,-1.,1.);
+   vec3 glass=mix(vec3(.075,.14,.19),vec3(.32,.47,.57),sky);
+   glass+=vec3(.035,.045,.06)*hash(vec2(floor(f),floor(U.y*.24)));
+   glass+=night*warm*step(.78,hash(floor(vec2(f*.25,U.y*.24))))*.84;
+   c=mix(glass,vec3(.48,.5,.51)*(.65+.6*light),max(frame,rail)*.86);
+  }
   if(k==12)c=vec3(.08,.27,.23)+light*.26+fract(P.y/5.6)*.11+step(.89,fract(U.x*.7))*.16;
   c*=k==12?.9:ambient;
  }

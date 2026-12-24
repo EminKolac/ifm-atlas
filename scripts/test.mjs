@@ -69,7 +69,7 @@ for(const [width,height] of [[1280,800],[390,844]]){
  assert.equal(await p.textContent('h1'),'TCMB Kulesi')
  await p.click('#photos')
  const names=new Set()
- for(let i=0;i<7;i++){
+ for(let i=0;i<10;i++){
   if(i)await p.click('#next')
   await p.locator('#scenePhoto img').evaluate(i=>i.decode())
   names.add(await p.textContent('h1'))
@@ -77,10 +77,17 @@ for(const [width,height] of [[1280,800],[390,844]]){
   assert.equal(await p.textContent('#recordTitle'),await p.textContent('h1'))
   assert.equal(await p.locator('#recordLinks a').count(),i===3||i===4?6:i===1||i===2?5:3)
   await p.keyboard.press('Escape')
-  assert.match(await p.getAttribute('#heightSource','href'),/skyscrapercenter/)
+  if(i>=7){
+   assert(await p.isHidden('#heightSource'))
+   assert.match(await p.textContent('#recordHeight'),/Fotoğraftan/)
+   await p.click('#model')
+   await p.waitForTimeout(300)
+   await shot('office'+i)
+   await p.click('#photos')
+  }else assert.match(await p.getAttribute('#heightSource','href'),/skyscrapercenter/)
   if(!i)await shot('portrait')
  }
- assert.equal(names.size,7)
+ assert.equal(names.size,10)
  await p.click('#model')
  await p.click('#home');await p.waitForTimeout(1050);await p.click('[data-l=night]');await p.waitForTimeout(300);await shot('night')
  await p.click('#labels');await p.waitForTimeout(150);assert.equal(await p.locator('.pin:visible').count(),0)

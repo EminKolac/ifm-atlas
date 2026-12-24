@@ -15,7 +15,7 @@ if(!external&&process.env.ATLAS_FACES){
  const triangles=towers.map(()=>[])
  for(let i=0;i<idx.length;i+=3){
   const id=ids.getX(idx[i])
-  if(!id)continue
+  if(!id||id>towers.length)continue
   triangles[id-1].push(...Array.from(idx.slice(i,i+3),j=>[p.getX(j),p.getY(j),p.getZ(j)]))
  }
  const {writeFile}=await import('node:fs/promises')

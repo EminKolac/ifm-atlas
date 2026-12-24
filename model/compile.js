@@ -1,3 +1,4 @@
+import {westBlocks} from './west.js'
 import {ziraatPodium} from './banks/ziraat-podium.js'
 import {podium} from './banks/tcmb-podium.js'
 import {tcmb} from './banks/tcmb.js'
@@ -119,11 +120,13 @@ export function compile(map,site,cameras){
    print(p,13,.44)
   }
  }
+ source=3
+ const offices=westBlocks(map.plan.transform,cameras,{prism,fill},i=>targets.set(kind.length,map.towers.length+i))
  const tower=new Uint8Array(kind.length)
  let current=0
  for(let i=0;i<kind.length;i++){
   if(targets.has(i))current=targets.get(i)+1
   tower[i]=current
  }
- return {pos,uv,kind,indices,evidence,tower}
+ return {pos,uv,kind,indices,evidence,tower,offices}
 }

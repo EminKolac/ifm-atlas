@@ -4,7 +4,7 @@
 
 ![Kampüs panoraması](public/preview.jpg)
 
-Bağımsız bir mimari görselleştirme. Açılışta 3B model gösterilir. Fotoğraf düğmesiyle gerçek batı fotoğrafına geçin. Modelde sürükleyin, tekerlek veya iki parmakla yaklaşın. Yedi kuleden birini seçin veya otomatik turu başlatın. Yön tuşları görünümü değiştirir.
+Bağımsız bir mimari görselleştirme. Açılışta 3B model gösterilir. Fotoğraf düğmesiyle gerçek batı fotoğrafına geçin. Modelde sürükleyin, tekerlek veya iki parmakla yaklaşın. On yapıdan birini seçin veya otomatik turu başlatın. Yön tuşları görünümü değiştirir.
 
 - **Yürüyüş** için ayak izine dokunun. Bakmak için sürükleyin, WASD veya ekrandaki düğmelerle yürüyün. Esc ile dönün.
 - **Fotoğrafla karşılaştır** düğmesi altı fotoğrafı tahmini çekim açılarından gösterir. Ayırıcıyı kaydırarak modeli fotoğrafla karşılaştırın.

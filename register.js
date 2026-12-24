@@ -13,6 +13,14 @@ export function records(towers){
  $('recordButton').onclick=()=>{
   const t=current,d=data.towers[t.osm]
   $('recordTitle').textContent=t.name
+  if(t.derived){
+   $('recordHeight').textContent='Fotoğraftan çıkarılan kot · ≈ '+Math.round(t.h)+' m'
+   $('recordDescription').textContent=t.note
+   $('recordCheck').textContent=t.check+' Kotlar plaza düzlemine göredir. Resmî yükseklik ölçümü yok.'
+   nav.replaceChildren(link('İFM · D, E ve F blokları',sources.ifm),link('SP Architects · Yerleşim planı','https://spdo.com.tr/project/istanbul-financial-center/'),link('KPF · Hava fotoğrafı','https://www.kpf.com/project/ziraat-bank-headquarters'))
+   panel.showModal()
+   return
+  }
   $('recordHeight').textContent=t.h.toLocaleString('tr-TR')+' m'
   $('recordDescription').textContent=d.profile||('Ada/parsel '+d.parcel+' · '+d.total+' kat. '+d.basements+' bodrum, zemin, '+d.podium+' podyum ve '+d.upper+' kule katı. Yapı kullanma izni '+d.certificate+'.')
   $('recordCheck').textContent=d.check

@@ -9,7 +9,7 @@ const map=await loadMap(async(name,Type)=>{
  const data=await readFile('public/'+name)
  return Type?new Type(data.buffer.slice(data.byteOffset,data.byteOffset+data.length)):JSON.parse(data)
 })
-const {pos,uv,kind,evidence,tower,indices}=compile(map,JSON.parse(await readFile('model/site.json')),JSON.parse(await readFile('public/cameras.json')))
+const {pos,uv,kind,evidence,tower,indices,offices}=compile(map,JSON.parse(await readFile('model/site.json')),JSON.parse(await readFile('public/cameras.json')))
 const doc=new Document(),buffer=doc.createBuffer(),primitive=doc.createPrimitive()
 function array(type,data){return doc.createAccessor().setType(type).setArray(data).setBuffer(buffer)}
 const attributes={
@@ -22,7 +22,7 @@ for(const [name,acc] of Object.entries(attributes)){
  primitive.setAttribute(name,acc)
 }
 assert(indices.every(i=>i>=0&&i<tower.length))
-assert.equal(new Set(tower).size,8)
+assert.equal(new Set(tower).size,map.towers.length+offices.length+1)
 primitive.setIndices(array('SCALAR',Uint32Array.from(indices)))
 doc.createScene().addChild(doc.createNode('Atlas').setMesh(doc.createMesh().addPrimitive(primitive)))
 await Promise.all([MeshoptEncoder.ready,MeshoptDecoder.ready])
@@ -42,3 +42,4 @@ for(let i=0;i<out.length;i+=3){
 assert(bytes.length<plain.length)
 console.log({vertices:tower.length,triangles:indices.length/3,plain:plain.length,meshopt:bytes.length})
 await writeFile('public/atlas.glb',bytes)
+await writeFile('public/offices.json',JSON.stringify(offices))
