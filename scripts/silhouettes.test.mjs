@@ -12,6 +12,11 @@ for(const [east,file,total,count,median,max] of views){
  ],{env:{...process.env,EAST:east,COMPARE_REFERENCE:'no',ATLAS_FACES:''}}))
  assert.equal(data.length,total)
  assert(data.every(o=>Number.isFinite(o.projected)))
+ for(const [id,n,limit,peak] of east==="yes"?[[1,4,33,42],[2,2,34,34]]:[[1,18,7.3,21],[2,7,2.1,9.6]]){
+  const d=data.filter(o=>o.tower===id).map(o=>o.error).sort((a,b)=>a-b)
+  assert.equal(d.length,n)
+  assert((d[(n-1)>>1]+d[n>>1])/2<limit && d.at(-1)<peak, file+" Ziraat "+id+" "+d)
+ }
  const bank=data.filter(o=>o.tower===0).map(o=>o.error).sort((a,b)=>a-b)
  assert.equal(bank.length,east==="yes"?7:24)
  const mid=(bank[(bank.length-1)>>1]+bank[bank.length>>1])/2

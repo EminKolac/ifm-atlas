@@ -1,5 +1,6 @@
 {
  "sources":{
+  "ziraat":"https://www.ziraatgyo.com.tr/Documents/Features/ZFG_GYO_%C4%B1stanbul-finans-merkezi-ziraat-kuleleri-yil-sonu-degerleme-raporu-pdf_121.pdf",
   "ifm":"https://ifm.gov.tr/ofisler-blok",
   "halk2026":"https://www.halkgyo.com.tr/content/dam/halkgyo/yatirimci-iliskileri/gayrimenkul-degerleme-raporlari/2026/HALKGYO-2026-35%20%C4%B0FM%20%28KAP%29%20%2830.09.2026%29.pdf",
   "halk2022":"https://www.halkgyo.com.tr/content/dam/halkgyo/yatirimci-iliskileri/gayrimenkul-degerleme-raporlari/2022/istanbul-uluslararasi-finans-merkezi-halk-ofis-kuleleri-nisan-2022.pdf",
@@ -7,8 +8,8 @@
  },
  "towers":{
   "1238012472":{"profile":"İFM, kule için 60 kat bildiriyor.","check":"Altı açı kontrol edildi. Gövde ve çatı ölçüleri plan ve fotoğraftan türetildi. Üç köşe yapısının kotları fotoğraf yorumudur. Batı köşesinin yüksekliği doğrulanamadı."},
-  "1132948418":{"profile":"İFM, iki kule için 46 ve 40 kat, ortak podyum için 8 kat bildiriyor. Avlu yüksekliği 40 m.","check":"Beş açıdaki dış kenarlar incelendi. Avlu yüksekliği podyum yüksekliği olarak kullanılmadı."},
-  "1132948419":{"profile":"İFM iki kule arasında farklı seviyelerde beş köprü tanımlıyor. Kuzey kulesinde OSM 40 kat gösteriyor.","check":"Doğu, batı ve Ziraat fotoğrafları incelendi. Bağlantı köprülerinin kat ve kesit ölçüleri eksik."},
+  "1132948418":{"profile":"İFM, iki kule için 46 ve 40 kat, ortak podyum için 8 kat bildiriyor. Avlu yüksekliği 40 m.","check":"3328/3 · A Blok. Merkez mimari plandan, katların göreli genişliği rapordan alındı. Podyumun dış kotları fotoğraftan çıkarıldı. Doğu açısında sapma sürüyor."},
+  "1132948419":{"profile":"İFM iki kule arasında farklı seviyelerde beş köprü tanımlıyor. Kuzey kulesinde OSM 40 kat gösteriyor.","check":"3328/3 · B Blok. Merkez OSM’den, katların göreli genişliği rapordan alındı. Doğu açısında sapma sürüyor. Köprülerin kat ve kesit ölçüleri eksik."},
   "883278828":{"parcel":"3328/4","certificate":"11.09.2024","basements":7,"podium":7,"upper":38,"total":53,"planPage":53,"groundId":1312252006,"check":"Doğu, güney, batı ve Ziraat açılarında dış kenarlar incelendi. Podyumun kotu eksik."},
   "922036232":{"parcel":"3328/11","certificate":"31.12.2024","basements":7,"podium":7,"upper":26,"total":41,"planPage":56,"groundId":1312252001,"check":"Doğu açısı incelendi. Kuzeydoğu açısında sol kenar uyuşmuyor. İFM metninde 32, tablosunda 33 kat yazıyor. Aşağıdaki dağılım Halk GYO’nun onaylı proje tarifidir."},
   "922036225":{"profile":"İFM, yüksek kule için 40 kat ve sekizli yıldız formu bildiriyor.","check":"Doğu, güney ve VakıfBank fotoğrafları karşılaştırıldı. Ara kat kesitlerinin ölçüleri eksik."},

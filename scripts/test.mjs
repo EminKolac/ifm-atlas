@@ -75,7 +75,7 @@ for(const [width,height] of [[1280,800],[390,844]]){
   names.add(await p.textContent('h1'))
   await p.click('#recordButton')
   assert.equal(await p.textContent('#recordTitle'),await p.textContent('h1'))
-  assert.equal(await p.locator('#recordLinks a').count(),i===3||i===4?6:3)
+  assert.equal(await p.locator('#recordLinks a').count(),i===3||i===4?6:i===1||i===2?5:3)
   await p.keyboard.press('Escape')
   assert.match(await p.getAttribute('#heightSource','href'),/skyscrapercenter/)
   if(!i)await shot('portrait')

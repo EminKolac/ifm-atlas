@@ -18,6 +18,14 @@ export async function loadMap(reader){
  for(const t of towers){
   const p=map.blocks.find(([id])=>t.osm===id)[2]
   ;[t.x,t.z]=[0,1].map(i=>(Math.min(...p.map(a=>a[i]))+Math.max(...p.map(a=>a[i])))/2)
+  // Keep raw OSM coordinates for the map and benchmark registration.
+  // SP Architects roof centre in the 6x plan crop at (4580,3010).
+  if(t.osm===1132948418){
+   const [a,b,c,d]=plan.transform,u=(4580+304)/6,v=(3010+545)/6
+   const x=a*u-b*v+c,z=b*u+a*v+d
+   t.envelope=p.map(([i,j])=>[i+x-t.x,j+z-t.z])
+   t.x=x;t.z=z
+  }
  }
  return {...map,dem,context,plan,elevation,cover,towers,photos,reflectance}
 }

@@ -38,6 +38,18 @@ export async function city(scene,map,uni){
   vec3 photo=facade(k-20,clamp(U,.001,.999));
   c=photo*(.8+.38*light+.18*day-.48*night);
   c+=warm*(1.-day)*(.14+.19*night)*pow(max(0.,dot(r,normalize(vec3(.31,.05,-1.)))),10.);
+ }else if(k==19){
+  float mullion=smoothstep(.84,.94,fract(U.x*.7));
+  float course=smoothstep(.76,.85,fract(P.y*.24));
+  c=mix(vec3(.34,.39,.47),vec3(.12,.15,.19),max(course,mullion*.6))*ambient;
+ }else if(k==18){
+  float slat=U.x*2.6;
+  float fin=mix(1.-smoothstep(.06,.18,abs(fract(slat)-.5)),.24,smoothstep(.15,.65,fwidth(slat)));
+  vec3 bronze=vec3(.54,.42,.30)*(.65+.6*light);
+  vec3 glazing=mix(vec3(.22,.24,.26),vec3(1.,.64,.21),night*.9);
+  float frame=1.-smoothstep(.02,.075,abs(fract(U.x*.22)-.5));
+  float rail=1.-smoothstep(.012,.035,abs(U.y-.5));
+  c=mix(mix(glazing,bronze,fin)+vec3(.18,.13,.06)*light,bronze*.5,max(frame,rail));
  }else if(k==13){
   c=mix(vec3(.35,.4,.44),vec3(.64,.65,.65),.5+.4*sin(P.x*.013))*ambient;
  }else if(k==0){
@@ -88,7 +100,7 @@ export async function city(scene,map,uni){
   vec2 b=vec2(-a.y,a.x);
   float shadow=1.;
   for(int i=0;i<7;i++){
-   vec2 delta=P.xz-(i==0?vec2(142.,-106.):i==1?vec2(-36.,12.):i==2?vec2(-24.,-74.):i==3?vec2(51.,104.):i==4?vec2(197.,-29.):i==5?vec2(159.,121.):vec2(215.,71.));
+   vec2 delta=P.xz-(i==0?vec2(142.,-106.):i==1?vec2(-28.72,8.14):i==2?vec2(-24.,-74.):i==3?vec2(51.,104.):i==4?vec2(197.,-29.):i==5?vec2(159.,121.):vec2(215.,71.));
    float along=dot(delta,a);
    shadow=min(shadow,smoothstep(19.,36.,abs(dot(delta,b)))+smoothstep(120.,270.,along)+step(along,0.));
   }

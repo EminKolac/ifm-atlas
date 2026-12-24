@@ -17,6 +17,7 @@ export function records(towers){
   $('recordDescription').textContent=d.profile||('Ada/parsel '+d.parcel+' · '+d.total+' kat. '+d.basements+' bodrum, zemin, '+d.podium+' podyum ve '+d.upper+' kule katı. Yapı kullanma izni '+d.certificate+'.')
   $('recordCheck').textContent=d.check
   nav.replaceChildren(link('Kule sınırı · OSM '+t.osm,'https://www.openstreetmap.org/way/'+t.osm),link('İFM · Bloklar',sources.ifm),link('Yükseklik · Skyscraper Center','https://www.skyscrapercenter.com/building/'+t.link))
+  if([1132948418,1132948419].includes(t.osm))nav.append(link("Ziraat GYO · Kat alanları, s. 33–34",sources.ziraat+"#page=33"),link("KPF · Mimari ve fotoğraflar","https://www.kpf.com/project/ziraat-bank-headquarters"))
   if(d.parcel)nav.append(link('Halk GYO · Kat dağılımı, s. 10',sources.halk2026+'#page=10'),link('Kullanma izni, s. 22',sources.halk2026+'#page=22'),link('Tip kat planı, PDF s. '+d.planPage,sources.halk2022+'#page='+d.planPage))
   panel.showModal()
  }

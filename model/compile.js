@@ -1,3 +1,4 @@
+import {ziraatPodium} from './banks/ziraat-podium.js'
 import {podium} from './banks/tcmb-podium.js'
 import {tcmb} from './banks/tcmb.js'
 import {ziraat} from './banks/ziraat.js'
@@ -100,10 +101,13 @@ export function compile(map,site,cameras){
   if(index>=0){
    source=1
    const t=map.towers[index]
-   buildTower(p,t.h,index,t.x,t.z)
+   buildTower(t.envelope??p,t.h,index,t.x,t.z)
    if(index===0){
     source=3
     podium(map.plan.transform,cameras.north,{prism})
+   }else if(index===1||index===2){
+    source=3
+    ziraatPodium(map.plan.transform,cameras.west,index,{prism,quad,fill})
    }
    targets.set(kind.length,-1)
   }else if(h>0){
