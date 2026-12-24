@@ -47,6 +47,13 @@ export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
   return [cx+scale*(u*Math.cos(a)-v*Math.sin(a)),cz+scale*(v*Math.cos(a)+u*Math.sin(a))]
  }):null
  const roof=index===6?relativeRoof(index,transform):null
+ // The plan fixes the centre and all lengths. Only the orientation of
+ // the top ring is fitted. Translate the vertices above the shoulder
+ // linearly, including their attached strips and diagonal members.
+ const shortOffsets=roof&&roof.map(([u,v])=>{
+  const a=cameras.shortCrown.radians
+  return [u*(Math.cos(a)-1)-v*Math.sin(a),v*(Math.cos(a)-1)+u*Math.sin(a)]
+ })
  const [rx,rz]=[0,1].map(k=>(Math.max(...p.map(a=>a[k]))-Math.min(...p.map(a=>a[k])))/2)
  // Sample the four mapped extremities rather than scaling the star to
  // the most distant western corner of the offset plinth.
@@ -71,7 +78,9 @@ export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
   return [original[0]+blend*dx,original[1]+blend*dz]
  }):roof.map(([u,v],i)=>{
   const blend=Math.min(1,t/.25)
-  return [x+u*s,z+v*s].map((q,j)=>q*blend+foot[i][j]*(1-blend))
+  const rise=Math.max(0,(t-.75)/.25)
+  const [du,dv]=shortOffsets[i]
+  return [x+u*s+rise*du,z+v*s+rise*dv].map((q,j)=>q*blend+foot[i][j]*(1-blend))
  })
 
  for(let i=1;i<levels.length;i++){

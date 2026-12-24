@@ -6,10 +6,12 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 const json=async path=>JSON.parse(await readFile(path))
 const glb=await readFile(process.argv[2]||'public/atlas.glb')
 const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
+const viewer=process.argv.includes('--viewer')
 const towers=await json('public/towers.json'),rows=await json(process.argv.includes('--vakif-views')?'model/vakif-views.json':process.argv.includes('--north-blocks')?'model/north-edges.json':process.argv.includes('--vakif26')?'model/vakif26.json':process.env.EAST==='yes'?'model/east.json':'model/outlines.json')
+if(viewer)Object.assign(rows,await json('model/east.json'),await json('model/vakif-views.json'),await json('model/vakif26.json'))
 // The left skyline belongs to A behind B. Keep the original assignment
 // available for historical comparisons, without moving any image point.
-if(process.argv.includes('--reviewed')&&rows.north){
+if((viewer||process.argv.includes('--reviewed'))&&rows.north){
  rows.north=rows.north.flatMap(m=>m[0]===4&&[518,648].includes(m[1])?
   [[3,m[1],m[2],null],[4,m[1],null,m[3]]]:[m])
 }
@@ -29,6 +31,9 @@ if(!external&&process.env.ATLAS_FACES){
  const {writeFile}=await import('node:fs/promises')
  await writeFile(process.env.ATLAS_FACES,JSON.stringify(triangles))
 }
+// Same merge order as the viewer, including the replacement of vakif.
+// Keep the historical cameras in the default benchmark.
+if(viewer)Object.assign(cameras,await json('public/east.json'),await json('public/vakif26.json'),await json('public/vakif-views.json'))
 const all=[]
 for(const [key,marks] of Object.entries(rows)){
  const {size:[w,h],camera:[x,y,z,az,t,f,s,roll=0,ratio=1,shift=0]}=cameras[key]
@@ -55,7 +60,7 @@ for(const [key,marks] of Object.entries(rows)){
   }
   for(const [side,observed,projected] of [['left',left,min],['right',right,max]]){
    if(observed===null)continue
-   all.push({key,tower,row,side,observed,projected,error:Number.isFinite(projected)?Math.abs(projected-observed):w})
+   all.push({key,tower,row,side,observed,projected,error:(Number.isFinite(projected)?Math.abs(projected-observed):w)*(viewer?960/w:1)})
   }
  }
 }
