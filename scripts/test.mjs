@@ -107,7 +107,7 @@ for(const [width,height] of [[1280,800],[390,844]]){
  assert.match(await p.textContent('#recordHeight'),/24 m/)
  await p.keyboard.press('Escape')
  await p.click('#model')
- for(const [i,title] of ['Batı avlusu · Köşe yapı','Kuzey ucu · Ofis kulesi','İç avlu · Ofis kulesi','Kuzey meydanı · Çapraz kule'].entries()){
+ for(const [i,title] of ['Batı avlusu · Köşe yapı','Kuzey ucu · Ofis kulesi','İç avlu · Ofis kulesi','Kuzey meydanı · Çapraz kule','Batı avlusu · Avlu kulesi'].entries()){
   await p.click('#next')
   await p.waitForTimeout(width>720?1100:250)
   assert.equal(await p.textContent('h1'),title)
@@ -118,7 +118,7 @@ for(const [width,height] of [[1280,800],[390,844]]){
   await p.keyboard.press('Escape')
   await p.click('#photos')
   await p.locator('#scenePhoto img').evaluate(i=>i.decode())
-  assert.match(await p.getAttribute('#scenePhoto img','src'),i?/north.jpg/:/west.jpg/)
+  assert.match(await p.getAttribute('#scenePhoto img','src'),i>0&&i<4?/north.jpg/:/west.jpg/)
   await p.click('#model')
  }
  await p.click('#home');await p.waitForTimeout(1050);await p.click('[data-l=night]');await p.waitForTimeout(300);await shot('night')

@@ -27,7 +27,7 @@ export function records(towers){
    $('recordCheck').textContent=t.check+' Kotlar plaza düzlemine göredir. Resmî yükseklik ölçümü yok.'
    if(t.region==='north'){
     nav.replaceChildren(link('OSM · '+t.osm,'https://www.openstreetmap.org/way/'+t.osm),link('SP Architects · Yerleşim planı','https://spdo.com.tr/project/istanbul-financial-center/'),link('Batı · 2023','https://commons.wikimedia.org/wiki/File:IFM_Görsel.jpg'))
-    if(t.photo==='north')nav.append(link('Kuzeydoğu · 2024','https://commons.wikimedia.org/wiki/File:Finans_Merkezi.jpg'))
+    if(t.photo==='north'||t.osm===1312251986)nav.append(link('Kuzeydoğu · 2024','https://commons.wikimedia.org/wiki/File:Finans_Merkezi.jpg'))
    }else nav.replaceChildren(link('İFM · D, E ve F blokları',sources.ifm),link('SP Architects · Yerleşim planı','https://spdo.com.tr/project/istanbul-financial-center/'),link('KPF · Hava fotoğrafı','https://www.kpf.com/project/ziraat-bank-headquarters'))
    panel.showModal()
    return

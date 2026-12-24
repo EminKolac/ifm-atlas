@@ -1,3 +1,4 @@
+import {cornerBoundary,courtyard} from './courtyard.js'
 import {elevation} from './banks/tcmb.js'
 import {detail} from './banks/details.js'
 
@@ -9,7 +10,7 @@ export const northern=[
   west:{at:0,rows:[265,277,366,375,432]},az:-1.9,focus:'18%',
   note:'Batı fotoğrafında soldaki köşesi kırık yapı. Açık renkli iki kanadın arasında koyu cam şerit uzanıyor.'},
  {osm:1312251985,short:'Kuzey ucu',name:'Kuzey ucu · Ofis kulesi',
-  west:{at:0,rows:[231,239,null,377]},north:{at:3,rows:[663,668,830,841,865]},
+  west:{at:0,rows:[224,233,null,377]},north:{at:3,rows:[663,668,830,841,865]},
   az:2.95,focus:'96%',note:'Kuzeydoğu fotoğrafında en sağdaki kule. Düşey taş çerçeveler ve çatıda geri çekilen bir üst bölüm var.'},
  {osm:1132948420,short:'İç avlu',name:'İç avlu · Ofis kulesi',
   west:{at:0,rows:[275,284,null,377]},north:{at:3,rows:[706,715,817,830,863]},
@@ -33,8 +34,10 @@ function frames(w,l,r,n,y,h,width){
 export function northBlocks(map,cameras,g,mark){
  const {prism}=g
  const way=id=>map.blocks.find(b=>b[0]===id)[2]
- return northern.map((o,i)=>{
-  const p=way(o.osm),[x,z]=centre(p)
+ const inset=way(1312251986)
+ let commonDeck
+ const blocks=northern.map((o,i)=>{
+  const p=i?way(o.osm):cornerBoundary(way(o.osm),inset),[x,z]=centre(p)
   const views=o.north?['west','north']:['west']
   const samples=views.map(k=>o[k].rows.map(row=>row==null?null:elevation(cameras[k],p[o[k].at],row)))
   const [roof,head,sill,deck,lintel]=[0,1,2,3,4].map(j=>mean(samples.map(a=>a[j]).filter(Number.isFinite)))
@@ -52,6 +55,7 @@ export function northBlocks(map,cameras,g,mark){
   podium.belt(lintel-.52,lintel+.52,1,.55)
   podium.belt(deck-.55,deck,1,.65)
   if(!i){
+   commonDeck=deck
    const ledge=elevation(cameras.west,p[0],402)
    podium.belt(ledge-.38,ledge+.38,1,.55)
   }
@@ -97,7 +101,7 @@ export function northBlocks(map,cameras,g,mark){
    }
   }
   // Overhanging cap above a shadow gap. The north end has an additional
-  // rooftop enclosure visible above the main eave in two directions.
+  // rooftop enclosure visible above the main eave in the north-east view.
   const cap=resize(p,.84)
   prism(cap,head,roof,3)
   for(const w of detail(cap,g).walls){
@@ -107,7 +111,7 @@ export function northBlocks(map,cameras,g,mark){
   prism(resize(p,1.055),roof-.63,roof,1)
   let h=roof
   if(i===1){
-   const rise=mean(views.map((k,j)=>elevation(cameras[k],p[o[k].at],k==='north'?655:210)-samples[j][0]))
+   const rise=elevation(cameras.north,p[o.north.at],655)-samples[1][0]
    h+=rise
    prism(resize(p,.31),roof,h,6)
   }
@@ -117,4 +121,7 @@ export function northBlocks(map,cameras,g,mark){
    x,z,h,derived:true,region:'north',envelope:p,
    check:(i?'Batı ve kuzeydoğu fotoğraflarından hesaplanan saçak kotları arasında '+diff+' m fark var.':'Çatı yalnız batı fotoğrafında seçilebildi.')+' Adı konumu tarif eder. Resmî blok harfi ve arka cephe doğrulanmadı.'}
  })
+ mark(blocks.length)
+ blocks.push(courtyard(inset,commonDeck,cameras,g))
+ return blocks
 }
