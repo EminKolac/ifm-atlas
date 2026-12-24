@@ -8,7 +8,7 @@ const bytes=await readFile('public/atlas.glb')
 const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
 const geo=scene.children[0].geometry
 const {position:p,_source:s,_tower:t,_kind:k}=geo.attributes
-const offices=JSON.parse(await readFile('public/offices.json'))
+const offices=JSON.parse(await readFile('public/offices.json')).filter(o=>!o.externalPhoto)
 const cameras={...JSON.parse(await readFile('public/cameras.json')),kpf}
 assert.equal(offices.length,3)
 for(const [j,o] of offices.entries()){

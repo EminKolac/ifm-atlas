@@ -34,7 +34,21 @@ export async function city(scene,map,uni){
  vec3 warm=vec3(1.,.68,.33);
  vec3 c=vec3(.28,.34,.39);
  float ambient=1.-.62*night+.24*day;
- if(k>=20){
+ if(k==30){
+  vec2 grid=U/vec2(1.45,1.32);
+  vec2 seam=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(.0001));
+  c=vec3(.94,.92,.86)*(.72+.35*light)*ambient*(.86+.14*smoothstep(.0,.85,min(seam.x,seam.y)));
+ }else if(k==31){
+  vec2 q=U/.83;
+  vec2 p=abs(fract(q)-.5);
+  float star=min(max(p.x,p.y),(p.x+p.y)*.707107);
+  float line=min(abs(star-.345),abs(p.x+p.y-.5)*.707107);
+  float aa=clamp(length(fwidth(q))*.5,.002,.18);
+  float metal=1.-smoothstep(.026-aa,.026+aa,line);
+  c=mix(vec3(.095,.235,.26)+.19*max(r.y,0.),vec3(.95,.91,.8),metal)*ambient*(.77+.35*light);
+ }else if(k==32){
+  c=vec3(.085,.29,.39)*ambient;
+ }else if(k>=20){
   vec3 photo=facade(k-20,clamp(U,.001,.999));
   c=photo*(.8+.38*light+.18*day-.48*night);
   c+=warm*(1.-day)*(.14+.19*night)*pow(max(0.,dot(r,normalize(vec3(.31,.05,-1.)))),10.);

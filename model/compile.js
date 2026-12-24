@@ -1,3 +1,4 @@
+import {mosque} from './mosque.js'
 import {westBlocks} from './west.js'
 import {ziraatPodium} from './banks/ziraat-podium.js'
 import {podium} from './banks/tcmb-podium.js'
@@ -98,6 +99,7 @@ export function compile(map,site,cameras){
   create({p,h,index,x,z,scale,plinth,transform:map.plan.transform,cameras},{prism,ring,fill,surface,quad,pos,v,indices,kind})
  }
  for(const [id,h,p] of map.blocks){
+  if(id===1303755060)continue // The mosque includes its mapped courtyard.
   const index=map.towers.findIndex(t=>t.osm===id)
   if(index>=0){
    source=1
@@ -122,6 +124,8 @@ export function compile(map,site,cameras){
  }
  source=3
  const offices=westBlocks(map.plan.transform,cameras,{prism,fill},i=>targets.set(kind.length,map.towers.length+i))
+ targets.set(kind.length,map.towers.length+offices.length)
+ offices.push(mosque(map,{prism,v,kind,indices}))
  const tower=new Uint8Array(kind.length)
  let current=0
  for(let i=0;i<kind.length;i++){

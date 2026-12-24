@@ -13,6 +13,14 @@ export function records(towers){
  $('recordButton').onclick=()=>{
   const t=current,d=data.towers[t.osm]
   $('recordTitle').textContent=t.name
+  if(t.externalPhoto){
+   $('recordHeight').textContent='Plandan çatı açıklığı · ≈ '+Math.round(t.span)+' m'
+   $('recordDescription').textContent=t.note
+   $('recordCheck').textContent=t.check
+   nav.replaceChildren(link('Steel Mühendislik · Cepheler',t.externalPhoto),link('Yamaner · Taşıyıcı sistem','https://www.yamanergrup.com/istanbul-finans-merkezi-camii/'),link('SP Architects · Yerleşim planı','https://spdo.com.tr/project/istanbul-financial-center/'),link('OSM · Dış sınır','https://www.openstreetmap.org/way/'+t.osm))
+   panel.showModal()
+   return
+  }
   if(t.derived){
    $('recordHeight').textContent='Fotoğraftan çıkarılan kot · ≈ '+Math.round(t.h)+' m'
    $('recordDescription').textContent=t.note

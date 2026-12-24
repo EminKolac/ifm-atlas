@@ -42,7 +42,7 @@ async function start(){
  const [{pick:pickTower,geometry}]=await Promise.all([city(scene,map,uni),materials(uni),canopy(scene,map,uni)])
  const setRecord=records(map.towers)
  document.getElementById('recordButton').addEventListener('click',()=>tour(false))
- const sites=map.towers.map(t=>[t.short,t.x,t.z,t.h,t.name,t.derived?'Fotoğraf kotu · ≈ '+Math.round(t.h)+' m':t.h.toLocaleString('tr-TR')+' m',t.note])
+ const sites=map.towers.map(t=>[t.short,t.x,t.z,t.h,t.name,t.externalPhoto?'Plandan çatı açıklığı · ≈ '+Math.round(t.span)+' m':t.derived?'Fotoğraf kotu · ≈ '+Math.round(t.h)+' m':t.h.toLocaleString('tr-TR')+' m',t.note])
  const credit=(key,anchor)=>{
   const [author,file,date]=map.photos[key]
   anchor.textContent=author+' · '+date+' · '+(key==='west'?'CC0':'CC BY-SA 4.0')+' ↗'
@@ -56,7 +56,7 @@ async function start(){
   if(!$('#photo').open)$('#photo').showModal()
  }
  $('#photolist').onchange=e=>showPhoto(e.target.value)
- $('#picture').onclick=()=>{tour(false);showPhoto(map.towers[index-1]?.photo||'west')}
+ $('#picture').onclick=()=>{tour(false);if(external())return;showPhoto(map.towers[index-1]?.photo||'west')}
  $('#photo').onclose=()=>$('#picture').focus()
 
  const pins=sites.map(([name,x,z,h],i)=>{
@@ -147,6 +147,11 @@ async function start(){
    motion=null;controls.target.copy(to);cam.position.copy(b);controls.update();invalidate()
   }else{motion={start:performance.now(),duration:950,from:controls.target.clone(),to,a:new T.Spherical().setFromVector3(cam.position.clone().sub(controls.target)),b:new T.Spherical().setFromVector3(b.clone().sub(to))};invalidate()}
  }
+ function external(){
+  const url=map.towers[index-1]?.externalPhoto
+  if(url)window.open(url,'_blank','noopener')
+  return !!url
+ }
  function select(i,automatic=false,instant=false){
   if(!automatic)tour(false)
   planMode=false;controls.enabled=!documentary
@@ -154,9 +159,19 @@ async function start(){
   $('#plan span').textContent='Vaziyet planı'
   $('#readout').hidden=true;$('#picture').hidden=false
   index=(i+titles.length)%titles.length
+  const local=map.towers[index-1]
+  if(local?.externalPhoto&&documentary){
+   documentary=false;controls.enabled=true
+   document.body.classList.remove('documentary')
+   $('#photos').ariaPressed='false';$('#model').ariaPressed='true'
+  }
+  controls.minDistance=local?.externalPhoto?24:96
+  $('#picture img').hidden=!!local?.externalPhoto
+  $('#compare').hidden=!!local?.externalPhoto
   const s=sites[index-1],small=mobile()
-  const to=s?new T.Vector3(s[1],s[3]*.49,s[2]):new T.Vector3(small?108:75,small?149:166,-28)
-  const offset=s?vector(s[3]*(map.towers[index-1].derived?(small?3.05:2.35):(small?2.36:1.88)),map.towers[index-1].az,.25):vector(small?1260:830,-.64,.218)
+  const to=s?new T.Vector3(s[1],local.base!=null?local.base+.48*local.span:s[3]*.49,s[2]):new T.Vector3(small?108:75,small?149:166,-28)
+  if(small&&local?.externalPhoto)to.add(new T.Vector3(-5,0,1))
+  const offset=local?.externalPhoto?vector(small?145:74,small?-2.73:local.az,.19):s?vector(s[3]*(map.towers[index-1].derived?(small?3.05:2.35):(small?2.36:1.88)),map.towers[index-1].az,.25):vector(small?1260:830,-.64,.218)
   fly(to,to.clone().add(offset),instant||documentary)
   const key=map.towers[index-1]?.photo||'west'
   const img=$('#scenePhoto img')
@@ -176,7 +191,7 @@ async function start(){
   $('#heightSource').hidden=!s||!!map.towers[index-1]?.derived
   if(s&&!map.towers[index-1].derived)$('#heightSource').href='https://www.skyscrapercenter.com/building/'+map.towers[index-1].link
   $('#picture img').src='./photos/'+(map.towers[index-1]?.photo||'west')+'.jpg'
-  $('#picture span').textContent=s?'Cephe fotoğrafı':'Fotoğraf arşivi'
+  $('#picture span').textContent=local?.externalPhoto?'Cephe fotoğrafları ↗':s?'Cephe fotoğrafı':'Fotoğraf arşivi'
   $('#home').hidden=!index
   dots.forEach((b,j)=>b.classList.toggle('active',j===index))
  }
@@ -192,7 +207,7 @@ async function start(){
   select(index,false,true)
  }
  $('#model').onclick=()=>mode(false)
- $('#photos').onclick=()=>mode(true)
+ $('#photos').onclick=()=>{if(!external())mode(true)}
  $('#plan').onclick=()=>{
   if(documentary)mode(false)
   const open=!planMode
@@ -246,7 +261,8 @@ async function start(){
    const block=map.blocks.find(b=>contains(b[2]))
    let detail=''
    const office=offices.find(o=>contains(o.envelope))
-   if(office)detail=office.short+' · Fotoğraf kotu ≈ '+Math.round(office.h)+' m | '
+   if(office?.externalPhoto)detail=office.name+' · Çatı açıklığı ≈ '+Math.round(office.span)+' m | '
+   else if(office)detail=office.short+' · Fotoğraf kotu ≈ '+Math.round(office.h)+' m | '
    else if(block){
     const [id,h,,levels]=block,t=map.towers.find(t=>t.osm===id)
     detail=(t?t.short+' · '+t.h+' m':'OSM '+id+' · '+(h?h+' m':(Number(levels)>0?levels+' kat · ':'')+'yükseklik kaydı yok'))+' | '
