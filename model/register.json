@@ -12,8 +12,8 @@
   "1132948419":{"profile":"İFM iki kule arasında farklı seviyelerde beş köprü tanımlıyor. Kuzey kulesinde OSM 40 kat gösteriyor.","check":"3328/3 · B Blok. Merkez OSM’den, katların göreli genişliği rapordan alındı. Doğu açısında sapma sürüyor. Köprülerin kat ve kesit ölçüleri eksik."},
   "883278828":{"parcel":"3328/4","certificate":"11.09.2024","basements":7,"podium":7,"upper":38,"total":53,"planPage":53,"groundId":1312252006,"check":"Doğu, güney, batı ve Ziraat açılarında dış kenarlar incelendi. Podyumun kotu eksik."},
   "922036232":{"parcel":"3328/11","certificate":"31.12.2024","basements":7,"podium":7,"upper":26,"total":41,"planPage":56,"groundId":1312252001,"check":"Doğu açısı incelendi. Kuzeydoğu açısında sol kenar uyuşmuyor. İFM metninde 32, tablosunda 33 kat yazıyor. Aşağıdaki dağılım Halk GYO’nun onaylı proje tarifidir."},
-  "922036225":{"profile":"İFM, yüksek kule için 40 kat ve sekizli yıldız formu bildiriyor.","check":"Doğu, güney ve VakıfBank fotoğrafları karşılaştırıldı. Ara kat kesitlerinin ölçüleri eksik."},
-  "922036226":{"profile":"İFM, kısa kule için 26 kat bildiriyor. OSM kaydıyla uyuşuyor.","check":"Doğu, güney ve VakıfBank fotoğraflarında sağ kenar sapması sürüyor. Dış taban ve iç gövde için iki ayrı sınır kullanıldı."}
+  "922036225":{"profile":"İFM, yüksek kule için 40 kat ve sekizli yıldız formu bildiriyor.","check":"2026 yakın çekimiyle alt gövde genişliği düzeltildi. 2025 doğu görünümünde kayma sürüyor. Ara kat kesitlerinin ölçüleri eksik."},
+  "922036226":{"profile":"İFM, kısa kule için 26 kat bildiriyor. OSM kaydıyla uyuşuyor.","check":"Doğu, güney ve VakıfBank fotoğraflarında sağ kenar sapması sürüyor. Taban OSM dış sınırına, çatı merkezi SP Architects planına dayanıyor."}
  },
  "offices":[
   ["Kuveyt Türk","7 bodrum, 4 podyum, 14 ofis katı"],

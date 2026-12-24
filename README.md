@@ -59,6 +59,7 @@ Wikimedia Commons görselleri web için küçültülmüştür. Cephelerde kırpm
 | north.jpg | [Ail Subway, 12 Ekim 2024](https://commons.wikimedia.org/wiki/File:Finans_Merkezi.jpg) | CC BY-SA 4.0 |
 | west.jpg | [Acode37, 23 Eylül 2023](https://commons.wikimedia.org/wiki/File:IFM_Görsel.jpg) | CC0 |
 | ziraat.jpg | [Hello40339, 10 Kasım 2025](https://commons.wikimedia.org/wiki/File:IFC_towers_of_Istanbul.jpg) | CC BY-SA 4.0 |
+| vakif26.jpg | [Hello40339, 11 Nisan 2026](https://commons.wikimedia.org/wiki/File:VakıfBank_Headquarters,_Istanbul_Finance_Center.jpg) | CC BY-SA 4.0 |
 | vakif.jpg | [Hello40339, 10 Kasım 2025](https://commons.wikimedia.org/wiki/File:Vakıf_Bank_Headquarters_Tower.jpg) | CC BY-SA 4.0 |
 | merkez.jpg | [Hello40339, 10 Nisan 2026](https://commons.wikimedia.org/wiki/File:Central_Bank_of_The_Repubilc_of_Turkey_Tower.jpg) | CC BY-SA 4.0 |
 | dogu.jpg | [Erişim, 11 Ağustos 2024](https://commons.wikimedia.org/wiki/File:Vakıfbank_genel_müdürlüğü.jpg) | CC BY-SA 4.0 |

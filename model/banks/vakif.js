@@ -21,16 +21,25 @@ export function vakif({p,h,index,x,z,plinth,transform},g){
  const {fill,surface,quad}=g
  const roof=index===6?relativeRoof(index,transform):null
  const [rx,rz]=[0,1].map(k=>(Math.max(...p.map(a=>a[k]))-Math.min(...p.map(a=>a[k])))/2)
- const baseRadius=roof&&Math.max(...plinth.map(([u])=>Math.abs(u-x)))/Math.max(...roof.map(([u,v])=>Math.hypot(u,v)))
- const levels=index===5?[[0,1],[.26,.74],[.53,.63],[.75,.69],[1,.80]]:[[0,baseRadius],[.25,1/.84],[.52,.69/.84],[.75,.73/.84],[1,1]]
- const section=s=>index===5?Array.from({length:16},(_,j)=>{
+ // Sample the four mapped extremities rather than scaling the star to
+ // the most distant western corner of the offset plinth.
+ const diamond=roof&&[0,1,0,1].map((axis,i)=>plinth.reduce((a,b)=>(i<2?a[axis]>b[axis]:a[axis]<b[axis])?a:b))
+ const foot=roof&&roof.map((_,i)=>{
+  const j=(i+15)%16,a=diamond[j>>2],b=diamond[((j>>2)+1)%4]
+  return a.map((q,k)=>q+(b[k]-q)*(j%4)/4)
+ })
+ const levels=index===5?[[0,1],[.26,.84],[.53,.63],[.75,.69],[1,.80]]:[[0,1/.84],[.25,1/.84],[.52,.69/.84],[.75,.73/.84],[1,1]]
+ const section=(s,t)=>index===5?Array.from({length:16},(_,j)=>{
   const angle=j*Math.PI/8,r=s*(j%2?.9:1)
   return [x+Math.cos(angle)*rx*r,z+Math.sin(angle)*rz*r]
- }):roof.map(([u,v])=>[x+u*s,z+v*s])
+ }):roof.map(([u,v],i)=>{
+  const blend=Math.min(1,t/.25)
+  return [x+u*s,z+v*s].map((q,j)=>q*blend+foot[i][j]*(1-blend))
+ })
 
  for(let i=1;i<levels.length;i++){
   const [t,r]=levels[i-1],[T,R]=levels[i]
-  surface(section(r),section(R),h*t,h*T,t,T)
+  surface(section(r,t),section(R,T),h*t,h*T,t,T)
  }
  // vakif.jpg and dogu.jpg. Diagonal members follow each changing
  // profile. Split at profile breaks so ribbons stay on the glass.
@@ -42,7 +51,7 @@ export function vakif({p,h,index,x,z,plinth,transform},g){
    const [a,A]=levels[l-1],[b,B]=levels[l]
    const t=Math.max(lo,a),u=Math.min(hi,b)
    if(t>=u)continue
-   const edge=y=>section(A+(B-A)*(y-a)/(b-a)+.007)
+   const edge=y=>section(A+(B-A)*(y-a)/(b-a)+.007,y)
    const bottom=edge(t),top=edge(u)
    for(let j=0;j<16;j++){
     const mix=(polygon,f)=>polygon[j].map((v,i)=>v+(polygon[(j+1)%16][i]-v)*f)
@@ -60,13 +69,13 @@ export function vakif({p,h,index,x,z,plinth,transform},g){
   const t=(rows[0]-row)/(rows[0]-rows.at(-1))
   const l=levels.findIndex(([y])=>y>=t)
   const [a,A]=levels[l-1],[b,B]=levels[l]
-  const at=y=>section(A+(B-A)*(y-a)/(b-a)+.003)
+  const at=y=>section(A+(B-A)*(y-a)/(b-a)+.003,y)
   const lo=t-.06/h,hi=t+.06/h,bottom=at(lo),top=at(hi)
   for(let j=0;j<16;j++){
    const k=(j+1)%16
    quad(bottom[j],bottom[k],top[k],top[j],lo*h,hi*h,2)
   }
  }
- fill(section(levels.at(-1)[1]),h,6)
+ fill(section(levels.at(-1)[1],1),h,6)
 
 }

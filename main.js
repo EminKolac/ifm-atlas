@@ -273,7 +273,7 @@ async function start(){
   const hit=pickTower(ray)
   if(hit>=0)select(hit+1)
  }
- const cams=Object.assign({},...await Promise.all(['cameras','east'].map(async name=>(await fetch('./'+name+'.json')).json())))
+ const cams=Object.assign({},...await Promise.all(['cameras','east','vakif26'].map(async name=>(await fetch('./'+name+'.json')).json())))
  let compare=false
  const photoCam=new T.PerspectiveCamera(38,1,1,9000)
  function match(){

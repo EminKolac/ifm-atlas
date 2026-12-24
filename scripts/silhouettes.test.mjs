@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 const views=[
- ['no','cameras',84,5,68.6,74.9],
- ['yes','east',27,3,24.5,28.3]
+ ['no','cameras',84,5,55.5,61.7],
+ ['yes','east',27,3,17,20.8]
 ]
 for(const [east,file,total,count,median,max] of views){
  const data=JSON.parse(execFileSync(process.execPath,[
@@ -27,3 +27,12 @@ for(const [east,file,total,count,median,max] of views){
  assert(errors[count>>1]<median && errors.at(-1)<max, file+' '+errors)
  console.log('VakıfBank II',file,errors.map(x=>x.toFixed(1)))
 }
+// Check the 2026 portrait separately. Its frame is 720px, not 960px.
+const portrait=JSON.parse(execFileSync(process.execPath,[
+ 'scripts/outlines.mjs','public/atlas.glb','public/vakif26.json','--vakif26','--json'
+],{env:{...process.env,COMPARE_REFERENCE:'no',ATLAS_FACES:''}}))
+assert.equal(portrait.length,11)
+assert(portrait.every(o=>o.tower===5&&o.key==='vakif26'&&Number.isFinite(o.projected)))
+const diffs=portrait.map(o=>o.error).sort((a,b)=>a-b)
+assert(diffs[5]<4.5&&diffs.at(-1)<17)
+console.log('VakıfBank I 2026',diffs[5].toFixed(1),diffs.at(-1).toFixed(1))

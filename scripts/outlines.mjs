@@ -6,7 +6,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 const json=async path=>JSON.parse(await readFile(path))
 const glb=await readFile(process.argv[2]||'public/atlas.glb')
 const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
-const towers=await json('public/towers.json'),rows=await json(process.env.EAST==='yes'?'model/east.json':'model/outlines.json')
+const towers=await json('public/towers.json'),rows=await json(process.argv.includes('--vakif26')?'model/vakif26.json':process.env.EAST==='yes'?'model/east.json':'model/outlines.json')
 const external=process.env.COMPARE_REFERENCE==='yes'
 const geo=external?(await import('./reference.mjs')).reference(scene,towers,(await json('public/map.json')).blocks,Number(process.env.REFERENCE_Y||0),Number(process.env.SKIP_TOWER??-1)):scene.children[0].geometry
 const {position:p,_tower:ids}=geo.attributes
@@ -52,12 +52,12 @@ for(const [key,marks] of Object.entries(rows)){
 }
 function stats(points){
  const d=points.map(r=>r.error).sort((a,b)=>a-b),n=d.length
- return [n,d.filter(x=>x===960).length,((d[(n-1)>>1]+d[n>>1])/2).toFixed(1),d[Math.ceil(.95*n)-1].toFixed(1),d.at(-1).toFixed(1)]
+ return [n,points.filter(r=>!Number.isFinite(r.projected)).length,((d[(n-1)>>1]+d[n>>1])/2).toFixed(1),d[Math.ceil(.95*n)-1].toFixed(1),d.at(-1).toFixed(1)]
 }
 if(process.argv.includes('--json'))console.log(JSON.stringify(all))
 else{
  console.log('name | edges | misses | median | p95 | maximum')
- towers.forEach((t,i)=>console.log(t.short,...stats(all.filter(r=>r.tower===i))))
+ towers.forEach((t,i)=>{const points=all.filter(r=>r.tower===i);if(points.length)console.log(t.short,...stats(points))})
  for(const key of Object.keys(rows))console.log(key,...stats(all.filter(r=>r.key===key)))
  console.log('overall',...stats(all))
 }
