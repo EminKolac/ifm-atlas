@@ -41,14 +41,15 @@ for(const [width,height] of [[1280,800],[390,844]]){
  if(width>720)await p.keyboard.up('w')
  else await p.mouse.up()
  const starts=new Set([start])
- for(let index=1;index<6;index++){
+ for(let index=1;index<11;index++){
   const last=await p.textContent('#walkCoords')
   await p.selectOption('#walkPlace',{index})
   await p.waitForFunction(prev=>document.querySelector('#walkCoords').textContent!==prev,last,{timeout:6000})
   starts.add(await p.textContent('#walkCoords'))
   if(index===2)await shot('eastGarden')
+  if(index>=6)await shot('garden'+index)
  }
- assert.equal(starts.size,6)
+ assert.equal(starts.size,11)
  await p.click('#endWalk')
  assert(!await p.isVisible('#street'))
  await p.click('#plan')

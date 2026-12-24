@@ -61,6 +61,8 @@ export function northBlocks(map,cameras,g,mark){
    podium.belt(ledge-.38,ledge+.38,1,.55)
   }
   prism(resize(p,.93),deck,sill,4)
+  // Close the underside visible from the gardens below the recessed band.
+  g.fill(p,sill,3)
   // UV runs over each wall independently. The narrow wings of the
   // courtyard block use the same observed six-window module.
   for(const [j,start] of p.entries()){
@@ -109,6 +111,7 @@ export function northBlocks(map,cameras,g,mark){
    const count=Math.max(2,Math.round(w.length/5))
    frames(w,0,1,count,head,roof-.63,.48/w.length)
   }
+  g.fill(resize(p,1.055),roof-.63,3)
   prism(resize(p,1.055),roof-.63,roof,1)
   let h=roof
   if(i===1){

@@ -1,4 +1,4 @@
-import {exportEarth} from "./earth.mjs"
+import {exportEarth,exportGardens} from "./earth.mjs"
 import {Document,NodeIO} from '@gltf-transform/core'
 import {EXTMeshoptCompression} from '@gltf-transform/extensions'
 import {MeshoptEncoder,MeshoptDecoder} from 'meshoptimizer'
@@ -45,3 +45,4 @@ console.log({vertices:tower.length,triangles:indices.length/3,plain:plain.length
 await writeFile('public/atlas.glb',bytes)
 await writeFile('public/offices.json',JSON.stringify(offices))
 await exportEarth(map,offices)
+await exportGardens(map.plan.transform)

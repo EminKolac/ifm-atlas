@@ -1,3 +1,4 @@
+import {buildGardens} from "./gardens.js"
 import {vakifPodium} from './banks/vakif-podium.js'
 import {avenue} from "./avenue.js"
 import {bridgeGeometry,lines,covered,approaches,approachGeometry} from './bridges.js'
@@ -84,6 +85,7 @@ export function compile(map,site,cameras){
  source=2
  for(const [,p] of map.context)print(p,13)
  avenue(map.plan.transform,{fill,prism})
+ buildGardens(map.plan.transform,{fill,prism})
  const targets=new Map()
  function buildTower(p,h,index,x,z){
   targets.set(kind.length,index)

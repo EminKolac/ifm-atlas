@@ -1,3 +1,4 @@
+import {gardens,gardenPoint} from './model/gardens'
 import {avenuePoint,walks} from './model/avenue'
 import {ground} from './model/ground'
 export function walking(canvas,cam,geometry,map,invalidate,exit){
@@ -14,6 +15,14 @@ export function walking(canvas,cam,geometry,map,invalidate,exit){
   const {x,z,short}=map.towers[i], [u,v]=world(p)
   $('#walkPlace').add(new Option(short+' yönü'))
   routes.push([u,v,Math.atan2(u-x,v-z),.45])
+ }
+ for(const [frame,{paths}] of Object.entries(gardens)){
+  for(const [name,p,q] of paths){
+   const [x,z]=gardenPoint(p,frame,map.plan.transform)
+   const [u,v]=gardenPoint(q,frame,map.plan.transform)
+   $('#walkPlace').add(new Option(name))
+   routes.push([x,z,Math.atan2(x-u,z-v),.09])
+  }
  }
  function place(){
   stop()

@@ -47,6 +47,7 @@ export function courtyard(p,deck,cameras,g){
  for(const w of detail(inset(.84),g).walls){
   for(let i=0;i<=3;i++)w.bar(Math.max(0,i/3-.02),Math.min(1,i/3+.02),head,h,1)
  }
+ g.fill(inset(1.055),h-.63,3)
  g.prism(inset(1.055),h-.63,h,1)
  return {osm:1312251986,short:'Avlu kulesi',name:'Batı avlusu · Avlu kulesi',
   x,z,h,envelope:p,derived:true,region:'north',photo:'west',camera:'west',az:-1.26,focus:'22%',

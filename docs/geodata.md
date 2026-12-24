@@ -35,3 +35,7 @@ npm run build
 python3 scripts/earth_test.py
 python3 scripts/overture.py --cache /tmp/ifm-overture
 ```
+
+## Bahçe katmanı
+
+[Kuzey ve teras bahçelerini indir](https://eminkolac.github.io/ifm-atlas/gardens.geojson). GeoJSON içindeki `kind` alanı `beds` için bitki yataklarını, `paving` için alt döşemeyi ve `walk` için yürüyüş denemelerinde kullanılan hatları gösterir. Döşeme yer yer yatakların altına girer. Net yüzey için yatakların birleşimi döşemeden çıkarılmalıdır. Saha navigasyonu için doğrulanmadı.

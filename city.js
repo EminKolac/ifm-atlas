@@ -61,8 +61,9 @@ export async function city(scene,map,uni){
    vec2 tile=vec2(dot(P.xz,axis),dot(P.xz,vec2(-axis.y,axis.x)))/vec2(1.2,.6);
    float tone=hash(floor(tile));
    vec2 line=abs(fract(tile)-.5);
-   float joint=smoothstep(.46,.5,max(line.x,line.y));
-   vec3 stone=mix(vec3(.40,.39,.37),vec3(.88,.84,.76),tone);
+   float fade=smoothstep(.15,.6,max(fwidth(tile.x),fwidth(tile.y)));
+   float joint=mix(smoothstep(.46,.5,max(line.x,line.y)),.08,fade);
+   vec3 stone=mix(vec3(.58,.55,.51),vec3(.78,.75,.68),mix(tone,.5,fade));
    c=mix(stone-joint*.13,vec3(.68,.65,.59),smoothstep(20.,105.,d))*ambient;
  }else if(k>=38&&k<=44){
   if(k==43)k=38;
@@ -133,7 +134,11 @@ export async function city(scene,map,uni){
  }else if(k==0){
   c=vec3(.43,.49,.53)*ambient*(.82+.45*light);
  }else if(k==14||k==4){
-  c=vec3(.18,.27,.31)*ambient+vec3(.38,.38,.32)*step(.83,fract(k==4?U.x*.57:U.y*.28));
+  float coord=k==4?U.x*.57:U.y*.28;
+  float width=max(.0001,fwidth(coord));
+  float edge=min(.085,width*.5);
+  float bar=1.-smoothstep(.085-edge,.085+edge,abs(fract(coord)-.915));
+  c=vec3(.18,.27,.31)*ambient+vec3(.38,.38,.32)*mix(bar,.17,smoothstep(.12,.65,width));
  }else if(k==9){
   c=vec3(.21,.25,.3)*ambient;
 
