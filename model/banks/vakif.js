@@ -1,41 +1,72 @@
-export function vakif({p,h,index,x,z,plinth},g){
+// SP Architects, sp3.jpg (1920 x 1014). Digitised at 4x from (865,575).
+// Clockwise from the upper right tip. Include the recessed panel junctions.
+// The source plan constrains shape and scale, not the as-built absolute position.
+export const roofTraces=[
+ [[517,415],[513,447],[517,481],[489,501],[469,527],[437,523],[405,527],[383,501],[357,481],[361,447],[357,415],[383,394],[405,367],[437,371],[469,367],[489,394]],
+ [[709,222],[705,255],[709,288],[681,309],[661,335],[628,330],[596,335],[574,309],[548,288],[552,255],[548,222],[574,201],[596,175],[628,180],[661,175],[681,201]]
+]
+export function relativeRoof(index,[a,b]){
+ const points=roofTraces[index-5]
+ const mean=k=>points.reduce((sum,p)=>sum+p[k],0)/points.length
+ const u=mean(0),v=mean(1)
+ return points.map(([i,j])=>[(a*(i-u)-b*(j-v))/4,(b*(i-u)+a*(j-v))/4])
+}
+// Visible horizontal joints in vakif.jpg, native 960 x 1280.
+// Ignore occluded rows. These are photo fractions, not surveyed storey elevations.
+export const joints=[
+ [247,297,327,351,404,429,530,553,583,610,639,665,691,721,746,778,801,833,860,892,922,950,983,1014],
+ [645,667,689,711,729,755,778,800,823,845,867,903,938,960,983,1007,1030]
+]
+export function vakif({p,h,index,x,z,plinth,transform},g){
  const {fill,surface,quad}=g
-   const {PI,sin,cos}=Math
-   // Eight-point plan described by IFC. Width ratios from the two photographed outlines.
-   const [rx,rz]=[0,1].map(k=>(Math.max(...p.map(a=>a[k]))-Math.min(...p.map(a=>a[k])))/2)
-   const baseRadius=Math.max(...plinth.map(([u])=>Math.abs(u-x)))/rx
-   const levels=index===5?[[0,1],[.26,.74],[.53,.63],[.75,.69],[1,.80]]:[[0,baseRadius],[.25,1],[.52,.69],[.75,.73],[1,.84]]
-   const section=s=>Array.from({length:16},(_,j)=>{
-    const angle=j*PI/8,r=s*(j%2?.9:1)
-    return [x+cos(angle)*rx*r,z+sin(angle)*rz*r]
-   })
+ const roof=index===6?relativeRoof(index,transform):null
+ const [rx,rz]=[0,1].map(k=>(Math.max(...p.map(a=>a[k]))-Math.min(...p.map(a=>a[k])))/2)
+ const baseRadius=roof&&Math.max(...plinth.map(([u])=>Math.abs(u-x)))/Math.max(...roof.map(([u,v])=>Math.hypot(u,v)))
+ const levels=index===5?[[0,1],[.26,.74],[.53,.63],[.75,.69],[1,.80]]:[[0,baseRadius],[.25,1/.84],[.52,.69/.84],[.75,.73/.84],[1,1]]
+ const section=s=>index===5?Array.from({length:16},(_,j)=>{
+  const angle=j*Math.PI/8,r=s*(j%2?.9:1)
+  return [x+Math.cos(angle)*rx*r,z+Math.sin(angle)*rz*r]
+ }):roof.map(([u,v])=>[x+u*s,z+v*s])
 
-   for(let i=1;i<levels.length;i++){
-    const [t,r]=levels[i-1],[T,R]=levels[i]
-    surface(section(r),section(R),h*t,h*T,t,T)
-   }
-   // vakif.jpg and dogu.jpg. Diagonal members follow each changing
-   // profile. Split at profile breaks so ribbons stay on the glass.
-   const rows=index===5?[1168,873,595,334,89]:[1177,900,625]
-   const marks=rows.map(y=>(rows[0]-y)/(rows[0]-rows.at(-1)))
-   for(let n=1;n<marks.length;n++){
-    const lo=marks[n-1],hi=marks[n]
-    for(let l=1;l<levels.length;l++){
-     const [a,A]=levels[l-1],[b,B]=levels[l]
-     const t=Math.max(lo,a),u=Math.min(hi,b)
-     if(t>=u)continue
-     const edge=y=>section(A+(B-A)*(y-a)/(b-a)+.007)
-     const bottom=edge(t),top=edge(u)
-     for(let j=0;j<16;j++){
-      const mix=(polygon,f)=>polygon[j].map((v,i)=>v+(polygon[(j+1)%16][i]-v)*f)
-      for(const sign of [1,-1]){
-       const at=y=>.5+sign*((y-lo)/(hi-lo)-.5)
-       const strip=(polygon,y,d)=>mix(polygon,Math.max(0,Math.min(1,at(y)+d)))
-       quad(strip(bottom,t,-.012),strip(bottom,t,.012),strip(top,u,.012),strip(top,u,-.012),t*h,u*h,3)
-      }
-     }
+ for(let i=1;i<levels.length;i++){
+  const [t,r]=levels[i-1],[T,R]=levels[i]
+  surface(section(r),section(R),h*t,h*T,t,T)
+ }
+ // vakif.jpg and dogu.jpg. Diagonal members follow each changing
+ // profile. Split at profile breaks so ribbons stay on the glass.
+ const rows=index===5?[1168,873,595,334,89]:[1177,900,625]
+ const marks=rows.map(y=>(rows[0]-y)/(rows[0]-rows.at(-1)))
+ for(let n=1;n<marks.length;n++){
+  const lo=marks[n-1],hi=marks[n]
+  for(let l=1;l<levels.length;l++){
+   const [a,A]=levels[l-1],[b,B]=levels[l]
+   const t=Math.max(lo,a),u=Math.min(hi,b)
+   if(t>=u)continue
+   const edge=y=>section(A+(B-A)*(y-a)/(b-a)+.007)
+   const bottom=edge(t),top=edge(u)
+   for(let j=0;j<16;j++){
+    const mix=(polygon,f)=>polygon[j].map((v,i)=>v+(polygon[(j+1)%16][i]-v)*f)
+    for(const sign of [1,-1]){
+     const at=y=>.5+sign*((y-lo)/(hi-lo)-.5)
+     const strip=(polygon,y,d)=>mix(polygon,Math.max(0,Math.min(1,at(y)+d)))
+     quad(strip(bottom,t,-.012),strip(bottom,t,.012),strip(top,u,.012),strip(top,u,-.012),t*h,u*h,3)
     }
    }
-   fill(section(levels.at(-1)[1]),h,6)
+  }
+ }
+ // Follow the interpolated envelope rather than placing flat rectangular
+ // strips across the recessed corners. Thickness and relief are for display.
+ for(const row of joints[index-5]){
+  const t=(rows[0]-row)/(rows[0]-rows.at(-1))
+  const l=levels.findIndex(([y])=>y>=t)
+  const [a,A]=levels[l-1],[b,B]=levels[l]
+  const at=y=>section(A+(B-A)*(y-a)/(b-a)+.003)
+  const lo=t-.06/h,hi=t+.06/h,bottom=at(lo),top=at(hi)
+  for(let j=0;j<16;j++){
+   const k=(j+1)%16
+   quad(bottom[j],bottom[k],top[k],top[j],lo*h,hi*h,2)
+  }
+ }
+ fill(section(levels.at(-1)[1]),h,6)
 
 }
