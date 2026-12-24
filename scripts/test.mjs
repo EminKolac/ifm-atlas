@@ -40,7 +40,15 @@ for(const [width,height] of [[1280,800],[390,844]]){
  await p.waitForFunction(before=>document.querySelector('#walkCoords').textContent!==before,start,{timeout:6000})
  if(width>720)await p.keyboard.up('w')
  else await p.mouse.up()
- await p.selectOption('#walkPlace',{index:1})
+ const starts=new Set([start])
+ for(let index=1;index<6;index++){
+  const last=await p.textContent('#walkCoords')
+  await p.selectOption('#walkPlace',{index})
+  await p.waitForFunction(prev=>document.querySelector('#walkCoords').textContent!==prev,last,{timeout:6000})
+  starts.add(await p.textContent('#walkCoords'))
+  if(index===2)await shot('eastGarden')
+ }
+ assert.equal(starts.size,6)
  await p.click('#endWalk')
  assert(!await p.isVisible('#street'))
  await p.click('#plan')
@@ -145,6 +153,11 @@ for(const [width,height] of [[1280,800],[390,844]]){
  assert.equal(await p.textContent('h1'),'Kampüs panoraması')
  await p.click('#next')
  assert.match(await p.textContent('#heightSource'),/Yükseklik/)
+ await p.goto(new URL('?walk=2',direct).href)
+ await p.waitForSelector('#street',{state:'visible'})
+ assert.equal(await p.locator('#walkPlace option:checked').textContent(),'Orta geçit')
+ await p.keyboard.press('Escape')
+ assert(!await p.isVisible('#street'))
  assert.deepEqual(errors,[]);console.log(width,'OK')
  await p.close()
 }

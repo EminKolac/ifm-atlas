@@ -71,7 +71,7 @@ async function start(){
  })
  let documentary=true
  let bridgeMode=false,planMode=false,index=0,labels=true,motion,timer,frame,ratio=1,last=0,slow=0
- const walk=walking(canvas,cam,geometry,invalidate,()=>{
+ const walk=walking(canvas,cam,geometry,map,invalidate,()=>{
   walk.close();select(index,false,true)
  })
  $('#walk').onclick=()=>{
@@ -360,6 +360,11 @@ async function start(){
  const deck=decks.find(d=>d.id===Number(params.get('way')))
  window.onresize();mode(!deck&&params.has('photo'))
  if(deck)inspectBridge(deck,true)
+ const startAt=Number(params.get('walk'))
+ if(!params.has('way')&&!params.has('photo')&&Number.isInteger(startAt)&&startAt>0&&startAt<=$('#walkPlace').length){
+  $('#walkPlace').selectedIndex=startAt-1
+  $('#walk').click()
+ }
  $('#loading').hidden=true
 }
 start().catch(e=>{console.error(e);$('#loading').textContent='3B görünüm açılamadı. WebGL 2 desteğini ve bağlantınızı kontrol edin.'})

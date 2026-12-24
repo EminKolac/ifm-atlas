@@ -6,7 +6,7 @@
 
 Bağımsız bir mimari görselleştirme. Açılışta 3B model gösterilir. Fotoğraf düğmesiyle gerçek batı fotoğrafına geçin. Modelde sürükleyin, tekerlek veya iki parmakla yaklaşın. On beş yapıdan birini seçin veya otomatik turu başlatın. Yön tuşları görünümü değiştirir.
 
-- **Yürüyüş** için ayak izine dokunun. Bakmak için sürükleyin, WASD veya ekrandaki düğmelerle yürüyün. Esc ile dönün.
+- **Yürüyüş** için ayak izine dokunun. Üst menüden altı başlangıç noktası seçilebilir. [Batı bahçeleri](https://eminkolac.github.io/ifm-atlas/?walk=1) · [Orta geçit](https://eminkolac.github.io/ifm-atlas/?walk=2) · [Doğu bahçeleri](https://eminkolac.github.io/ifm-atlas/?walk=3). Bakmak için sürükleyin, WASD veya ekrandaki düğmelerle yürüyün. Esc ile dönün.
 - **Fotoğrafla karşılaştır** düğmesi yedi fotoğrafı tahmini çekim açılarından gösterir. Ayırıcıyı kaydırarak modeli fotoğrafla karşılaştırın.
 - **Vaziyet planı** düğmesi dik izdüşüme geçer. Bir noktayı seçerek koordinat, yumuşatılmış Copernicus yüzey yüksekliği ve Sentinel-2 bitki indeksi değerini okuyabilirsiniz. Görüntülenen yükseklik binanın yüksekliği veya güncel zemin kotu değildir.
 - **Katmanlar** görünümünde turkuaz, yüksekliği kayıtlı yapıları, mor fotoğraftan kotu çıkarılan bölümleri, turuncu ise yalnızca izi gösterilen yapıları belirtir. Planda bir yapıya tıklayınca varsa kat ve yükseklik bilgisini görebilirsiniz.

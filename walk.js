@@ -1,14 +1,26 @@
+import {avenuePoint,walks} from './model/avenue'
 import {ground} from './model/ground'
-export function walking(canvas,cam,geometry,invalidate,exit){
+export function walking(canvas,cam,geometry,map,invalidate,exit){
  const $=s=>document.querySelector(s)
  let floor,active=false,last=0,drag,yaw=0,pitch=0
  const keys=new Set(),held=new Map()
- const routes=[[45,-24,-.79],[45,-24,1.96],[45,-24,-2.56]]
+ const world=p=>avenuePoint(p,map.plan.transform)
+ const routes=walks.map(([label,p,q])=>{
+  $('#walkPlace').add(new Option(label))
+  const [x,z]=world(p),[u,v]=world(q)
+  return [x,z,Math.atan2(x-u,z-v),.09]
+ })
+ for(const [i,p] of [[0,[540,351]],[1,[458,374]],[5,[690,374]]]){
+  const {x,z,short}=map.towers[i], [u,v]=world(p)
+  $('#walkPlace').add(new Option(short+' yönü'))
+  routes.push([u,v,Math.atan2(u-x,v-z),.45])
+ }
  function place(){
-  const [x,z,angle]=routes[$('#walkPlace').selectedIndex]
+  stop()
+  const [x,z,angle,tilt]=routes[$('#walkPlace').selectedIndex]
   const y=floor(x,z)
   if(y===null)throw Error('Yürüyüş başlangıcı kapalı')
-  cam.position.set(x,y+1.7,z);yaw=angle;pitch=.45
+  cam.position.set(x,y+1.7,z);yaw=angle;pitch=tilt
   cam.rotation.set(pitch,yaw,0,'YXZ');invalidate()
  }
  $('#walkPlace').onchange=place

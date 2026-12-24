@@ -8,7 +8,7 @@ export function ground(geo){
   // A ray from the plaza must not snap to an overhead deck or hit its
   // display rim. Navigation remains on the terrain under the crossing.
   if(kind>=38&&kind<=42)continue
-  const floor=[7,8,9,10,16,17,43,44].includes(kind)
+  const floor=[7,8,9,10,16,17,43,44,47].includes(kind)
   if(!floor&&kind!==13&&Math.min(p.getY(a),p.getY(b),p.getY(c))>130)continue
   const x=p.getX(a),z=p.getZ(a),u=p.getX(b),v=p.getZ(b),r=p.getX(c),s=p.getZ(c)
   for(let j=tile(Math.min(x,u,r)-.6);j<=tile(Math.max(x,u,r)+.6);j++)
@@ -34,7 +34,7 @@ export function ground(geo){
   for(const i of bucket.ground)y=Math.max(y,inside(i,x,z))
   if(!Number.isFinite(y))return null
   for(const i of bucket.walls){
-   if(k.getX(idx[i])===13&&inside(i,x,z)>-Infinity)return null
+   if([13,45].includes(k.getX(idx[i]))&&inside(i,x,z)>-Infinity)return null
    if(Math.min(p.getY(idx[i]),p.getY(idx[i+1]),p.getY(idx[i+2]))>y+1.9)continue
    for(let j=0;j<3;j++){
     const a=idx[i+j],b=idx[i+(j+1)%3],u=p.getX(a),v=p.getZ(a),dx=p.getX(b)-u,dz=p.getZ(b)-v

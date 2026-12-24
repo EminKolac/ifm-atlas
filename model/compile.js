@@ -1,3 +1,4 @@
+import {avenue} from "./avenue.js"
 import {bridgeGeometry,lines,covered,approaches,approachGeometry} from './bridges.js'
 import {northBlocks} from './north.js'
 import {mosque} from './mosque.js'
@@ -81,6 +82,7 @@ export function compile(map,site,cameras){
  for(const [u,v,r] of map.plan.beds)fill([[u,v],[r,v],[r,v+2],[u,v+2]].map(at),.53,8)
  source=2
  for(const [,p] of map.context)print(p,13)
+ avenue(map.plan.transform,{fill,prism})
  const targets=new Map()
  function buildTower(p,h,index,x,z){
   targets.set(kind.length,index)

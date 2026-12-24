@@ -23,6 +23,11 @@ export async function city(scene,map,uni){
  uniform float night,day,evidence; uniform sampler2D veg,baseMap,site; uniform vec4 registration;
  ${samples}
  float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+ float foliage(vec2 p){
+  vec2 cell=floor(p),t=smoothstep(vec2(0.),vec2(1.),fract(p));
+  return mix(mix(hash(cell),hash(cell+vec2(1.,0.)),t.x),
+             mix(hash(cell+vec2(0.,1.)),hash(cell+1.),t.x),t.y);
+ }
  void main(){
  int raw=int(K+.5); int k=raw;
  vec3 n=normalize(cross(dFdx(P),dFdy(P)));
@@ -34,7 +39,22 @@ export async function city(scene,map,uni){
  vec3 warm=vec3(1.,.68,.33);
  vec3 c=vec3(.28,.34,.39);
  float ambient=1.-.62*night+.24*day;
- if(k>=38&&k<=44){
+ if(k==45){
+   vec2 p=mat2(.8,.6,-.6,.8)*P.xz;
+   float leaf=.42*foliage(p*1.5)+.33*foliage(P.xz*8.);
+   leaf+=.25*mix(foliage(p*39.),.5,smoothstep(4.,22.,d));
+   c=mix(vec3(.08,.19,.08),vec3(.54,.59,.20),smoothstep(.16,.88,leaf))*ambient;
+ }else if(k==46){
+   c=vec3(.77,.71,.60)*(.62+.38*light)*ambient;
+ }else if(k==47){
+   vec2 axis=normalize(registration.xy+vec2(-registration.y,registration.x));
+   vec2 tile=vec2(dot(P.xz,axis),dot(P.xz,vec2(-axis.y,axis.x)))/vec2(1.2,.6);
+   float tone=hash(floor(tile));
+   vec2 line=abs(fract(tile)-.5);
+   float joint=smoothstep(.46,.5,max(line.x,line.y));
+   vec3 stone=mix(vec3(.40,.39,.37),vec3(.88,.84,.76),tone);
+   c=mix(stone-joint*.13,vec3(.68,.65,.59),smoothstep(20.,105.,d))*ambient;
+ }else if(k>=38&&k<=44){
   if(k==43)k=38;
   if(k==44)k=40;
   float edge=min(U.y,1.-U.y);
@@ -155,7 +175,7 @@ export async function city(scene,map,uni){
   if(S>2.5)c=vec3(.77,.54,1.)*(.72+.28*light);
   if(S>3.5)c=vec3(1.,.83,.21);
   if(S>.5&&S<1.5)c=vec3(.18,.74,.92)*(.6+.4*light);
-  if(k==8)c=vec3(.32,.9,.45);
+  if(k==8||k==45)c=vec3(.32,.9,.45);
  }
  if(k==7&&P.y<6.&&length(P.xz)<370.)c*=.94;
  float fog=max(1.-exp(-max(0.,d-650.)*(S>.5&&S<1.5?.00032:.0013)),smoothstep(1150.,1950.,max(abs(P.x),abs(P.z))));
