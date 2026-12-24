@@ -108,3 +108,6 @@ body:has(#evidence[aria-pressed=true]) #picture{display:none}
 }
 
 #legend em:nth-of-type(5){color:#ffd438}
+
+#lab>div:last-child .row{justify-content:center}
+@media(max-width:540px){#lab small{font-size:11px}#lab #credit{display:block}}

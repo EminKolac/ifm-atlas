@@ -25,7 +25,7 @@ if(!external&&process.env.ATLAS_FACES){
 }
 const all=[]
 for(const [key,marks] of Object.entries(rows)){
- const {size:[w,h],camera:[x,y,z,az,t,f,s,roll=0]}=cameras[key]
+ const {size:[w,h],camera:[x,y,z,az,t,f,s,roll=0,ratio=1,shift=0]}=cameras[key]
  const X=new Float64Array(p.count),Y=new Float64Array(p.count)
  for(let i=0;i<p.count;i++){
   if(!ids.getX(i))continue
@@ -33,8 +33,8 @@ for(const [key,marks] of Object.entries(rows)){
   const a=u*Math.sin(az)+r*Math.cos(az)
   const d=v*Math.sin(t)-a*Math.cos(t)
   const L=u*Math.cos(az)-r*Math.sin(az),V=v*Math.cos(t)+a*Math.sin(t)
-  X[i]=w/2+f*(L*Math.cos(roll)+V*Math.sin(roll))/d
-  Y[i]=h/2+s-f*(V*Math.cos(roll)-L*Math.sin(roll))/d
+  X[i]=w/2+shift+f*(L*Math.cos(roll)+V*Math.sin(roll))/d
+  Y[i]=h/2+s-f*ratio*(V*Math.cos(roll)-L*Math.sin(roll))/d
  }
  for(const [tower,row,left,right] of marks){
   let min=Infinity,max=-Infinity

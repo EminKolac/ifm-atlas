@@ -6,14 +6,15 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const combined=process.argv.includes('--all')
 const east=process.argv.includes('--east')
-const closeups=process.argv.includes('--vakif-views')
+const full=process.argv.includes('--full-frame')
+const closeups=process.argv.includes('--vakif-views')||full
 if(closeups&&(east||combined))throw Error('Yakın çekimleri ayrı ölçün')
 const ref=process.argv[2]
 if(!ref)throw Error('Harici karşılaştırma için yerel towers.glb yolu gerekli')
 const towers=JSON.parse(readFileSync('public/towers.json'))
 function measure(path,external,y=0,skip=-1,direction=east){
  const east=direction
- const output=execFileSync(process.execPath,['scripts/outlines.mjs',path,closeups?'public/vakif-views.json':east?'public/east.json':'public/cameras.json','--json',...(closeups?['--vakif-views']:[])],{
+ const output=execFileSync(process.execPath,['scripts/outlines.mjs',path,full?'public/full-frame.json':closeups?'public/vakif-views.json':east?'public/east.json':'public/cameras.json','--json',...(closeups?['--vakif-views']:[])],{
   env:{...process.env,EAST:east?"yes":"no",COMPARE_REFERENCE:external?'yes':'no',REFERENCE_Y:String(y),SKIP_TOWER:String(skip),ATLAS_FACES:''},
   stdio:['ignore','pipe','pipe']
  })
@@ -24,12 +25,23 @@ function score(observations){
  return {count:n,misses:observations.filter(o=>o.projected==null).length,median:+((d[(n-1)>>1]+d[n>>1])/2).toFixed(1),p95:+d[Math.ceil(n*.95)-1].toFixed(1)}
 }
 const collect=(path,ext)=>combined?[...measure(path,ext,0,-1,false),...measure(path,ext,0,-1,true)]:measure(path,ext)
+function portrait(path,external){
+ return JSON.parse(execFileSync(process.execPath,['scripts/outlines.mjs',path,'public/full-frame.json','--vakif26','--json'],{
+  env:{...process.env,EAST:'no',COMPARE_REFERENCE:external?'yes':'no',REFERENCE_Y:'0',SKIP_TOWER:'-1',ATLAS_FACES:''},
+  stdio:['ignore','pipe','pipe']
+ }))
+}
 const local=collect('public/atlas.glb',false),other=collect(ref,true)
-assert.equal(local.length,closeups?33:combined?111:east?27:84)
+if(full){
+ console.log('Deneysel fotoğraf hizalaması · yatay ve düşey ölçekler farklı')
+ local.push(...portrait('public/atlas.glb',false))
+ other.push(...portrait(ref,true))
+}
+assert.equal(local.length,full?44:closeups?33:combined?111:east?27:84)
 assert.deepEqual(local.map(({key,tower,row,side,observed})=>[key,tower,row,side,observed]),other.map(({key,tower,row,side,observed})=>[key,tower,row,side,observed]))
 console.log('SHA256',createHash('sha256').update(readFileSync(ref)).digest('hex'))
 if(closeups){
- for(const key of ['dogu','vakif'])for(const tower of [0,5,6]){
+ for(const key of ['dogu','vakif','vakif26'])for(const tower of [0,5,6]){
   const subset=list=>list.filter(o=>o.key===key&&o.tower===tower)
   if(subset(local).length)console.log(key,towers[tower].short,score(subset(local)),score(subset(other)))
  }

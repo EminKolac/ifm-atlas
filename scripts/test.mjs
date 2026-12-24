@@ -166,6 +166,14 @@ for(const [width,height] of [[1280,800],[390,844]]){
  await p.click('#leave')
  await p.click('#compare')
  assert.equal(await p.inputValue('#angle'),'dogu')
+ for(const angle of ['dogu-base','vakif-base','vakif26-base','vakif26']){
+  await p.selectOption('#angle',angle)
+  await p.locator('#reference').evaluate(i=>i.decode())
+  assert.equal(await p.getAttribute('#reference','src'),'./photos/'+angle.split('-')[0]+'.jpg')
+  assert.equal((await p.textContent('#alignment')).includes('Deneysel'),angle.endsWith('-base'))
+  await p.waitForTimeout(300)
+  await shot('alignment-'+angle)
+ }
  for(const [id,level] of [[922036225,19],[922036226,21]]){
   await p.goto(new URL('?way='+id+'&base=1',direct).href)
   await p.waitForSelector('#loading',{state:'hidden'})

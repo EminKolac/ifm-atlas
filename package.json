@@ -3,7 +3,7 @@
   "version": "4.0.0",
   "description": "",
   "scripts": {
-    "test": "node scripts/ground.test.mjs && node scripts/bridges.test.mjs && node scripts/silhouettes.test.mjs && node scripts/vakif.test.mjs && node scripts/vakif-podium.test.mjs && node scripts/tcmb.test.mjs && node scripts/ziraat.test.mjs && node scripts/west.test.mjs && node scripts/north.test.mjs && node scripts/mosque.test.mjs && node scripts/test.mjs",
+    "test": "node scripts/ground.test.mjs && node scripts/bridges.test.mjs && node scripts/silhouettes.test.mjs && node scripts/vakif.test.mjs && node scripts/vakif-podium.test.mjs && node scripts/full-frame.test.mjs && node scripts/tcmb.test.mjs && node scripts/ziraat.test.mjs && node scripts/west.test.mjs && node scripts/north.test.mjs && node scripts/mosque.test.mjs && node scripts/test.mjs",
     "dev": "vite",
     "build": "vite build --base=./",
     "model": "node scripts/pack.mjs",

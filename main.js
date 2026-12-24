@@ -318,15 +318,19 @@ async function start(){
   }else if(hit>=0)select(hit+1)
  }
  const cams=Object.assign({},...await Promise.all(['cameras','east','vakif26','vakif-views'].map(async name=>(await fetch('./'+name+'.json')).json())))
+ const closeups=await (await fetch('./full-frame.json')).json()
+ for(const [name,view] of Object.entries(closeups))cams[name+'-base']=view
  let compare=false
  const photoCam=new T.PerspectiveCamera(38,1,1,9000)
  function match(){
-  const key=$('#angle').value,{size:[w,h]}=cams[key]
+  const id=$('#angle').value,view=cams[id],{size:[w,h]}=view
+  const key=view.photo||id
+  $('#alignment').textContent=view.photo?'Deneysel · eksen ölçekleri farklı':'Yaklaşık kamera eşleşmesi'
   credit(key,$("#credit"))
   const scale=Math.min((innerWidth-24)/w,(innerHeight-162)/h)
   Object.assign($('#match').style,{width:w*scale+'px',height:h*scale+'px'})
   $('#reference').src='./photos/'+key+'.jpg'
-  alignPhoto(photoCam,cams[key])
+  alignPhoto(photoCam,view)
   invalidate()
  }
  $('#angle').onchange=match
