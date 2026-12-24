@@ -1,10 +1,10 @@
 // All grids are north-up. Local coordinates have the same orientation as the OSM extract.
-export async function loadMap(){
- const read=async(name,Type)=>{
+export async function loadMap(reader){
+ const read=reader??(async(name,Type)=>{
   const res=await fetch('./'+name)
   if(!res.ok)throw Error(name)
   return Type?new Type(await res.arrayBuffer()):res.json()
- }
+ })
  const [map,dem,cover,context,plan,towers,photos,reflectance]=await Promise.all([read('map.json'),read('dem.bin',Int16Array),read('cover.bin',Uint8Array),read('context.json'),read('plan.json'),read('towers.json'),read('photos.json'),read('reflectance.bin',Uint8Array)])
  function elevation(x,z){
   const a=Math.min(159.999,Math.max(0,80+x/25)),b=Math.min(159.999,Math.max(0,80+z/25))

@@ -35,8 +35,7 @@ async function start(){
  gl_FragColor=vec4(c,1.);}`
  })))
  const map=await loadMap()
- await materials(uni)
- const pickTower=city(scene,map,uni)
+ const [pickTower]=await Promise.all([city(scene,map,uni),materials(uni)])
  const sites=map.towers.map(t=>[t.short,t.x,t.z,t.h,t.name,t.h.toLocaleString('tr-TR')+' m',t.note])
  const credit=(key,anchor)=>{
   const [author,file,date]=map.photos[key]
