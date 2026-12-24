@@ -1,49 +1,74 @@
 import {detail} from './details.js'
-export function halk({p,h},g){
- const {prism,surface}=g
- // The two intermediate OSM nodes connect to the podium. They are not
- // additional corners on the upper floors (Halk GYO 2022, PDF p. 53).
+import {elevation} from './tcmb.js'
+
+// south.jpg, left ends of the vents, projected right limits and
+// highlights resolved across the visible portion of each vent.
+// The foreground hides the right part of the lowest one.
+const vents=[
+ [422,445,436,[336,340,344,348,352,355,359,363,366,370,374,377,381,384,388,391,395,398,402,405,408,412,415,418,422,425,428]],
+ [543,566,440,[338,342,346,350,354,357,361,365,369,373,376,380,384,387,391,395,398,402,405,409,412,416,419,422,426,429,434,437]],
+ [675,699,444,[339,343,347,351,355,359,363,367,371,375,379,383,386,390,394,398,401,405,409,412,416,419,423,426,430,433,438]],
+ [817,845,448,[338,343,347,351,356,360,364,368,372,376,380,384,388,392,396]]
+]
+
+export function halk({p,h,cameras},g){
+ // Two intermediate OSM nodes are podium junctions, not tower corners.
  p=[p[0],p[2],p[3],p[5]]
- const cap=h*30/680
- prism(p,h-cap,h,5)
- // south.jpg. Screen-space limits of equipment bands.
  const {walls}=detail(p,g)
- const bands=[[422,445],[543,566],[675,699],[817,845]]
- const top=273,base=967
- const H=y=>h*(base-y)/(base-top)
- let upper=h-cap
- for(const [a,b] of bands){
-  surface(p,p,H(a),upper,0,1)
-  upper=H(b)
-  surface(p,p,H(b),H(a),0,1)
-  for(const [i,wall] of walls.entries()){
-   if(i%2===1)continue
-   wall.bar(0,1,H(b),H(a),2,.22)
-   wall.bar(0,1,H(a),H(a-3),3,.46)
-   wall.bar(0,1,H(b+3),H(b),3,.46)
-  }
+ const bay=(334-298)/(436-298)
+ const joint=p[3].map((x,i)=>x+bay*(p[2][i]-x))
+ // Two readings per visible rail in the same photograph. The lower
+ // right end of the fourth vent is hidden, so use only the joint there.
+ const far=new Map([[334,385],[422,470],[445,492],[543,581],[566,602],[675,699],[699,722]])
+ const atJoint=y=>elevation(cameras.south,joint,y)
+ const H=y=>{
+  const near=atJoint(y)
+  return far.has(y)?(near+elevation(cameras.south,p[2],far.get(y)))/2:near
  }
- surface(p,p,0,upper,0,1)
+ const shoulder=H(334)
+ const panel=(i,y,top,k)=>{
+  const a=p[i],b=p[(i+1)%4]
+  if(k===23)g.quad(a,b,b,a,y,top,k,-1/(1-bay),1,1)
+  else g.quad(a,b,b,a,y,top,k)
+ }
+ // West end in south.jpg is uninterrupted. North.jpg shows the
+ // opposite end with horizontal ventilation grilles.
+ // West lintel thickness at the near corner, y=273..284 in south.jpg.
+ const westTop=h+elevation(cameras.south,p[3],284)-elevation(cameras.south,p[3],273)
+ panel(3,0,westTop,58)
+ panel(3,westTop,h,1)
+ panel(0,0,shoulder,19)
+ for(const i of [0,1])panel(i,shoulder,h,5)
+ // The photographed stone sign ends at x=411, before the projecting glass.
+ const cut=(436-411)/(436-298)
+ const end=p[2].map((x,i)=>x+cut*(p[3][i]-x))
+ g.quad(p[2],end,end,p[2],shoulder,h,5)
+ g.quad(end,p[3],p[3],end,shoulder,h,60)
+ g.fill(p,h,6)
  for(const [i,face] of walls.entries()){
-  const end=i%2===1
   face.bar(0,.045,0,h,1,.58)
   face.bar(.955,1,0,h,1,.58)
-  // The narrow west face has uninterrupted vertical piers. The long
-  // south face instead has a recessed dark bay and grouped glass panels.
-  const cols=end?[228,236,244,252,260,268,276,284,292]:[334,346,359,373,387,401,415,431]
-  const span=cols.at(-1)-cols[0]
-  for(const px of cols.slice(1,-1)){
-   const u=(px-cols[0])/span
-   face.bar(u-.009,u+.009,0,h-cap,end?1:3,.25)
-  }
-  if(!end){
-   // south.jpg, x=298..334 of the x=298..436 face at roof level.
-   const bay=(334-298)/(436-298)
-   face.bar(1-bay,1,0,h-cap,2,.53)
-   for(const px of [299,304,309,314,319,324,329,334]){
-    const u=1-(px-298)/(436-298)
-    face.bar(u-.006,u+.006,0,h-cap,1,.62)
+  if(i!==1&&i!==2)continue
+  let upper=shoulder
+  const width=i===2?1-bay:1
+  for(const [a,b,right,highlights] of vents){
+   panel(i,H(a),upper,i===2?23:59)
+   panel(i,H(b),H(a),2)
+   face.bar(0,width,H(a),H(a)+atJoint(a-3)-atJoint(a),3,.46)
+   face.bar(0,width,H(b)+atJoint(b+3)-atJoint(b),H(b),3,.46)
+   if(i===2)for(const x of highlights){
+    const u=width*(right-x)/(right-334)
+    face.bar(u-.003,u+.003,H(b),H(a),3,.32)
    }
+   upper=H(b)
   }
+  panel(i,0,upper,19)
  }
+ const front=walls[2]
+ front.bar(1-bay,1,0,shoulder,2,.53)
+ for(const px of [299,304,309,314,319,324,329,334]){
+  const u=1-(px-298)/(436-298)
+  front.bar(u-.006,u+.006,0,shoulder,1,.62)
+ }
+ // Rendering offsets are not surveyed dimensions.
 }

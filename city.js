@@ -80,6 +80,22 @@ export async function city(scene,map,uni){
   if(k==42)color=vec3(.5,.54,.56);
   else color=mix(color,vec3(.74,.74,.69),max(border,paint));
   c=color*ambient*(.82+.3*light);
+ }else if(k==60){
+  // Stone fascia directly from the south photograph.
+  vec2 pixel=mix(mix(vec2(409.,368.),vec2(301.,312.),U.x),
+                 mix(vec2(409.,344.),vec2(301.,278.),U.x),U.y);
+  c=texture2D(tex3,vec2(pixel.x/960.,1.-pixel.y/1280.)).rgb*ambient*(.95+.17*light);
+ }else if(k==58){
+  // West end of A, south.jpg. Avoid the foreground at street level.
+  float u=clamp(((1.-U.x)-.045)/.91,0.,1.);
+  vec2 pixel=mix(mix(vec2(219.,939.),vec2(285.,932.),u),
+                 mix(vec2(234.,331.),vec2(290.,289.),u),U.y);
+  c=texture2D(tex3,vec2(pixel.x/960.,1.-pixel.y/1280.)).rgb*ambient*(.85+.28*light);
+ }else if(k==59){
+  // The logo-bearing end of A is behind B in the northeast photo.
+  vec2 pixel=mix(mix(vec2(139.,628.),vec2(65.,617.),U.x),
+                 mix(vec2(141.,573.),vec2(74.,562.),U.x),U.y);
+  c=texture2D(tex8,vec2(pixel.x/960.,1.-pixel.y/960.)).rgb*ambient*(.85+.28*light);
  }else if(k==57){
   // Reuse the north sampler, avoiding a seventeenth texture unit.
   float u=clamp((U.x*92.-6.)/80.,0.,1.);

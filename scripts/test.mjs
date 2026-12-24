@@ -94,10 +94,10 @@ for(const [width,height] of [[1280,800],[390,844]]){
    await shot('office'+i)
    await p.click('#photos')
   }else assert.match(await p.getAttribute('#heightSource','href'),/skyscrapercenter/)
-  if(i===4){
+  if(i===3||i===4){
    await p.click('#model')
    await p.waitForTimeout(1200)
-   await shot('halkB')
+   await shot(i===3?'halkA':'halkB')
    await p.click('#photos')
   }
   if(!i)await shot('portrait')
