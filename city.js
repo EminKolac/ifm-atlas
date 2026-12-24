@@ -175,8 +175,17 @@ export async function city(scene,map,uni){
   c=mix(vec3(.095,.235,.26)+.19*max(r.y,0.),vec3(.95,.91,.8),metal)*ambient*(.77+.35*light);
  }else if(k==32){
   c=vec3(.085,.29,.39)*ambient;
+ }else if((k==21||k==22)&&U.y<0.){
+  // Below the photographed glazing, continue with plain glass.
+  c=vec3(.19,.25,.30)*ambient*(.78+.38*light);
  }else if(k>=20){
-  vec3 photo=facade(k-20,clamp(U,.001,.999));
+  vec2 patchUV=U;
+  // ikiz.jpg: trees interrupt the last ten bays of tower I. Reuse
+  // ten unobstructed bays (rows 758–1061) below that joint.
+  if(k==21&&U.y<369./1276.){
+   patchUV.y=(672.-(369.-U.y*1276.)*(303./369.))/1276.;
+  }
+  vec3 photo=facade(k-20,clamp(patchUV,.001,.999));
   c=photo*(.8+.38*light+.18*day-.48*night);
   c+=warm*(1.-day)*(.14+.19*night)*pow(max(0.,dot(r,normalize(vec3(.31,.05,-1.)))),10.);
  }else if(k==19){
