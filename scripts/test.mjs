@@ -173,13 +173,22 @@ for(const [width,height] of [[1280,800],[390,844]]){
  await p.click('#leave')
  await p.click('#compare')
  assert.equal(await p.inputValue('#angle'),'dogu')
- for(const angle of ['dogu-base','vakif-base','vakif26-base','vakif26','east-original','ziraat-original','north-original']){
+ for(const angle of ['east-halk','north-halk','dogu-base','vakif-base','vakif26-base','vakif26','east-original','ziraat-original','north-original']){
   await p.selectOption('#angle',angle)
   await p.locator('#reference').evaluate(i=>i.decode())
   assert.equal(await p.getAttribute('#reference','src'),'./photos/'+angle.split('-')[0]+'.jpg')
   assert.equal((await p.textContent('#alignment')).includes('Deneysel'),angle.endsWith('-base'))
   await p.waitForTimeout(300)
   assert.equal((await p.textContent('#alignment')).includes('İlk kamera'),angle.endsWith('-original'))
+  const box=await p.locator('#frame').boundingBox(),photo=await p.locator('#reference').boundingBox()
+  if(angle.endsWith('-halk')){
+   const [x,y,w,h,H]=angle==='east-halk'?[408,512,270,402,1280]:[95,390,242,508,960]
+   assert(Math.abs(photo.width/960-box.width/w)<.001)
+   assert(Math.abs(photo.height/H-box.height/h)<.001)
+   assert(Math.abs(photo.x+x*box.width/w-box.x)<.1)
+   assert(Math.abs(photo.y+y*box.height/h-box.y)<.1)
+   assert.match(await p.textContent('#alignment'),/Halkbank B/)
+  }else assert(Math.abs(photo.width-box.width)<.1&&Math.abs(photo.height-box.height)<.1)
   await shot('alignment-'+angle)
  }
  for(const [id,level] of [[922036225,19],[922036226,21]]){

@@ -120,6 +120,27 @@ export async function city(scene,map,uni){
  }else if(k==61){
   c=mix(vec3(.10,.15,.20),vec3(.46,.58,.67),smoothstep(-.5,.6,r.y))*ambient*(.85+.38*light);
   c+=vec3(.18,.16,.12)*pow(max(0.,dot(r,normalize(vec3(.31,.05,-1.)))),14.)*day;
+ }else if(k==72||k==73||k==24){
+  // Halkbank B, east.jpg. Sample the fascia, the narrow return and
+  // each glazed screen separately. Stop above the foreground podium.
+  vec2 pixel;
+  if(k==72){
+   pixel=mix(mix(vec2(489.,601.),vec2(580.,590.),U.x),
+             mix(vec2(489.,569.),vec2(580.,556.),U.x),U.y);
+  }else if(k==73){
+   pixel=mix(mix(vec2(558.,873.),vec2(583.,872.),U.x),
+             mix(vec2(554.,600.),vec2(578.,596.),U.x),U.y);
+  }else if(U.x>3.5){
+   pixel=mix(mix(vec2(465.,869.),vec2(552.,874.),U.x-4.),
+             mix(vec2(465.,803.),vec2(552.,797.),U.x-4.),U.y);
+  }else if(U.x>1.5){
+   pixel=mix(mix(vec2(464.,781.),vec2(551.,774.),U.x-2.),
+             mix(vec2(464.,706.),vec2(551.,697.),U.x-2.),U.y);
+  }else{
+   pixel=mix(mix(vec2(464.,682.),vec2(551.,673.),U.x),
+             mix(vec2(463.,609.),vec2(551.,596.),U.x),U.y);
+  }
+  c=texture2D(tex4,vec2(pixel.x/960.,1.-pixel.y/1280.)).rgb*ambient*(.9+.21*light);
  }else if(k==60){
   // Stone fascia directly from the south photograph.
   vec2 pixel=mix(mix(vec2(409.,368.),vec2(301.,312.),U.x),

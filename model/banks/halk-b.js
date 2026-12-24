@@ -33,13 +33,13 @@ export function halkB({p,h,cameras},g){
  // Bright transoms near x=466, not mechanical grilles.
  const screens=[[607,685,632,656],[704,783,729,754],[802,881,829,854]]
  const face=walls[5]
- for(const [a,b,...rails] of screens){
+ for(const [group,[a,b,...rails]] of screens.entries()){
   for(const y of rails){
    const centre=H(a)+(H(b)-H(a))*(y-a)/(b-a)
    const half=(H(a)-H(b))/(b-a)
-   face.bar(0,1,centre-half,centre+half,3,.41)
+   face.bar(0,1,centre-half,centre+half,1,.41)
   }
-  quad(glass[0],glass[1],glass[1],glass[0],H(b),H(a),24)
+  quad(glass[0],glass[1],glass[1],glass[0],H(b),H(a),24,1,1,group*2)
   for(const x of [461,474,489,522,537,553]){
    const u=(x-461)/(553-461)
    face.bar(Math.max(0,u-.009),Math.min(1,u+.009),H(b),H(a),1,.25)
@@ -61,7 +61,10 @@ export function halkB({p,h,cameras},g){
    face.bar(0,1,H(y)-half,H(y)+half,3,.46)
   }
  }
- quad(glass[0],glass[1],glass[1],glass[0],shoulder,h,5)
+ // The stone head is set back to the two shoulders. A continuous
+ // full-depth cap here hides the real step seen in both photographs.
+ quad(A,B,B,A,shoulder,h,72)
+ fill(ring.slice(1,11),shoulder,6)
  quad(glass[0],glass[1],glass[1],glass[0],0,H(881),19)
  // North, 960 x 960. Uninterrupted blue glazing in a stone surround.
  // Roof corners (202,424)..(294,447), glass (208,432)..(288,452).
@@ -78,7 +81,12 @@ export function halkB({p,h,cameras},g){
  }
  for(const i of [1,2,3,4,6,7,8,9]){
   const a=ring[i],b=ring[i+1]
-  quad(a,b,b,a,0,h,1)
+  if(i===8){
+   quad(a,b,b,a,0,H(881),1)
+   quad(a,b,b,a,H(881),shoulder,73)
+  }else if(i===3||i===4||i===7){
+   quad(a,b,b,a,0,shoulder,2)
+  }else quad(a,b,b,a,0,shoulder,1)
  }
  // Unobserved returns use plain glazing. Relief is for rendering only.
  for(const i of [0,11]){
@@ -86,5 +94,11 @@ export function halkB({p,h,cameras},g){
   quad(a,b,b,a,0,shoulder,19)
   quad(a,b,b,a,shoulder,h,5)
  }
- fill(ring,h,6)
+ // Right return in east.jpg. At row 639, bright fins appear
+ // between the end of the screen and the stone edge (x=553..583).
+ for(const x of [557,561,566,570,574,579]){
+  const u=(x-553)/30
+  walls[8].bar(u-.014,u+.014,H(881),shoulder,3,.24)
+ }
+ fill([p[0],A,B,p[3]],h,6)
 }

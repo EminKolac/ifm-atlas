@@ -44,3 +44,24 @@ for key, sample in read('model/viewer-landmarks').items():
     out[key] = dict(size=sample.get('size',[960,1280]), camera=fit.x.round(9).tolist())
 
 Path('public/viewer-fit.json').write_text(json.dumps(out)+'\n')
+
+# A local view of the east return. Keep the full campus camera unchanged.
+# Fit the bottom transom as a segment: the highlight at x=484 is not a vertex.
+detail = read('model/halk-detail')
+controls = dict(detail, xyz=detail['xyz']+detail['rail'], marks=detail['marks']+[[0,0],[0,0]])
+
+
+def facade_residual(camera):
+    errors = residual(camera, controls)
+    errors[:2] /= 3  # the first corner here is not the antenna
+    a,b = errors[12:16].reshape(2,2)
+    x,y = detail['railMark']
+    crossing = a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])
+    return np.r_[errors[:12],errors[16:],crossing-y]
+
+
+solution = least_squares(facade_residual, old['east']['camera']+[0], bounds=(
+    [400,1,-400,0,-.4,500,-640,-.2], [1800,20,600,3,1,6000,640,.2]))
+assert solution.success and np.linalg.matrix_rank(solution.jac)==8
+view = dict(photo='east', size=old['east']['size'], camera=solution.x.round(9).tolist(), crop=detail['crop'])
+Path('public/halk-detail.json').write_text(json.dumps(view)+'\n')

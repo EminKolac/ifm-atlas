@@ -59,9 +59,9 @@ if(!process.argv[2]){
  const counts=new Map()
  const [dx,dz]=far.map((v,i)=>v-near[i])
  const offset=i=>(dx*(p.getZ(i)-near[1])-dz*(p.getX(i)-near[0]))/Math.hypot(dx,dz)
- const rails=new Set(points.filter(i=>k.getX(i)===3&&Math.abs(offset(i)-.41)<.001).map(i=>p.getY(i)))
+ const rails=new Set(points.filter(i=>k.getX(i)===1&&Math.abs(offset(i)-.41)<.001).map(i=>p.getY(i)))
  assert.equal(rails.size,12)
- for(const [x,z] of [[192.203333,-4.530833],[221.847399,-35.476012],near,far]){
+ for(const [x,z] of [[192.203333,-4.530833],[221.847399,-35.476012]]){
   assert(points.some(i=>k.getX(i)===6&&p.getY(i)===156&&Math.hypot(p.getX(i)-x,p.getZ(i)-z)<.001))
  }
  for(const i of points){

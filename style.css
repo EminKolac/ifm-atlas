@@ -23,7 +23,8 @@ dialog{color:white;max-width:min(420px,90%);padding:28px;line-height:1.65;backgr
 .compare :is(header,section,aside,footer,.pin,#legend),.compare:after{display:none}
 .compare #lab{display:flex;position:fixed;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0 18px;text-align:center}
 #match{--split:50%;position:relative;outline:1px solid #ffffff4d}
-#match img{display:block;width:100%;height:100%;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#reference{display:block;position:absolute;max-width:none}
+#frame{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 #match div{position:absolute;inset:0 auto 0 var(--split);width:2px;background:white}
 #lab select{background:#142435;color:white;font:inherit;padding:10px 20px;border:1px solid #ffffff80;border-radius:22px}
 #lab input{width:min(45vw,400px);accent-color:#ffdaa4}#lab small{display:block;margin-top:10px}

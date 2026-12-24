@@ -368,18 +368,23 @@ async function start(){
  const construction=Object.assign({},cameraFiles[0],cameraFiles[1])
  const cams=Object.assign({},...cameraFiles)
  for(const key of ['east','ziraat','north'])cams[key+'-original']={...construction[key],photo:key}
- const closeups=await (await fetch('./full-frame.json')).json()
+ const [closeups,halkDetail]=await Promise.all(['full-frame','halk-detail'].map(name=>fetch('./'+name+'.json').then(r=>r.json())))
+ cams['east-halk']=halkDetail
+ cams['north-halk']={...cams.north,photo:'north',crop:[95,390,242,508]}
  for(const [name,view] of Object.entries(closeups))cams[name+'-base']=view
  let compare=false
  const photoCam=new T.PerspectiveCamera(38,1,1,9000)
  function match(){
-  const id=$('#angle').value,view=cams[id],{size:[w,h]}=view
+  const id=$('#angle').value,view=cams[id],{size:[fullW,fullH]}=view
+  const [left,top,w,h]=view.crop||[0,0,fullW,fullH]
   const key=view.photo||id
-  $('#alignment').textContent=id.endsWith('-original')?'İlk kamera · baza ve kat hizası':view.photo?'Deneysel · eksen ölçekleri farklı':'Yaklaşık kamera eşleşmesi'
+  $('#alignment').textContent=view.crop?'Halkbank B · Yaklaşık cephe hizası':id.endsWith('-original')?'İlk kamera · baza ve kat hizası':view.photo?'Deneysel · eksen ölçekleri farklı':'Yaklaşık kamera eşleşmesi'
   credit(key,$("#credit"))
   const scale=Math.min((innerWidth-24)/w,(innerHeight-162)/h)
   Object.assign($('#match').style,{width:w*scale+'px',height:h*scale+'px'})
-  $('#reference').src='./photos/'+key+'.jpg'
+  const img=$('#reference')
+  Object.assign(img.style,{width:100*fullW/w+'%',height:100*fullH/h+'%',left:-100*left/w+'%',top:-100*top/h+'%'})
+  img.src='./photos/'+key+'.jpg'
   alignPhoto(photoCam,view)
   invalidate()
  }
