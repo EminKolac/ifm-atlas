@@ -49,6 +49,9 @@ export async function city(scene,map,uni){
 
 
  }else{
+  if(k==1)c=vec3(.84,.80,.70)*(.68+.42*light);
+  if(k==2)c=vec3(.13,.17,.21)*(.65+.56*light);
+  if(k==3)c=vec3(.29,.32,.34)*(.7+.65*light);
   if(k==5)c=mix(vec3(.49,.54,.6),vec3(1.,.88,.7),light);
   if(k==6)c=vec3(.35,.39,.44)+.045*hash(floor(U/5.));
   if(k==7){

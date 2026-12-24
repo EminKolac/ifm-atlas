@@ -1,3 +1,7 @@
+import {tcmb} from './banks/tcmb.js'
+import {ziraat} from './banks/ziraat.js'
+import {halk} from './banks/halk.js'
+import {vakif} from './banks/vakif.js'
 import * as T from 'three'
 export function compile(map,site){
  const {sin,cos,PI,hypot}=Math
@@ -70,6 +74,7 @@ export function compile(map,site){
   const scale=s=>p.map(([u,v])=>[x+(u-x)*s,z+(v-z)*s])
   // Select the horizontal texture coordinate along each major facade.
   function surface(bottom,top,lo,hi,start,end){
+   const p=bottom
    for(let j=0;j<p.length;j++){
     const m=(j+1)%p.length,[u,v]=p[j],[q,r]=p[m]
     const sign=(q-u)*(r-v)>0?1:-1
@@ -83,49 +88,8 @@ export function compile(map,site){
    }
   }
   const vtx=v
-  if(index===0){
-   // Relative break points digitised from the north view, y=103 (tip) to y=884 (foot).
-   const H=y=>h*(884-y)/(884-103)
-   surface(p,p,0,H(354),0,1)
-   prism(scale(.96),H(354),H(283),14)
-   prism(scale(1.015),H(283),H(276),6)
-   prism(scale(.87),H(276),H(247),4)
-   for(let j=0;j<15;j++){
-    const s=.90-j*.056
-    prism(scale(s),H(247-j*7.6),H(247-(j+1)*7.6),12,scale(s-.034),6)
-   }
-   prism(ring(x,z,1.2,1.2,8),H(133),h,6,ring(x,z,.18,.18,8))
-  }else if(index===1||index===2){
-   // The inner crease sits below the outer wings (IFC towers of Istanbul).
-   const depth=h*(index===1?60/805:27/564)
-   surface(p,p,0,h-depth,0,1)
-   const extent=Math.max(...p.map(([u,v])=>Math.abs((u-x)-(v-z))))
-   const tip=([u,v])=>h-depth+depth*Math.abs((u-x)-(v-z))/extent
-   for(let i=0;i<p.length;i++){
-    const A=p[i],B=p[(i+1)%p.length],n=kind.length
-    quad(A,B,B,A,h-depth,h,5)
-    pos[(n+2)*3+1]=tip(B);pos[(n+3)*3+1]=tip(A)
-    v(A,tip(A),0,0,6);v(B,tip(B),1,0,6);v([x,z],h-depth,0,1,6);indices.push(n+4,n+5,n+6)
-   }
-  }else if(index===3||index===4){
-   const cap=index===3?h*30/680:h*19/425
-   surface(p,p,0,h-cap,0,1)
-   prism(p,h-cap,h,5)
-  }else{
-   // Eight-point plan described by IFC. Width ratios from the two photographed outlines.
-   const [rx,rz]=[0,1].map(k=>(Math.max(...p.map(a=>a[k]))-Math.min(...p.map(a=>a[k])))/2)
-   const levels=index===5?[[0,1],[.26,.74],[.53,.63],[.75,.69],[1,.80]]:[[0,1],[.25,.76],[.52,.69],[.75,.73],[1,.84]]
-   const section=s=>Array.from({length:16},(_,j)=>{
-    const angle=j*PI/8,r=s*(j%2?.9:1)
-    return [x+cos(angle)*rx*r,z+sin(angle)*rz*r]
-   })
-   p=section(1)
-   for(let i=1;i<levels.length;i++){
-    const [t,r]=levels[i-1],[T,R]=levels[i]
-    surface(section(r),section(R),h*t,h*T,t,T)
-   }
-   fill(section(levels.at(-1)[1]),h,6)
-  }
+  const create=[tcmb,ziraat,ziraat,halk,halk,vakif,vakif][index]
+  create({p,h,index,x,z,scale},{prism,ring,fill,surface,quad,pos,v,indices,kind})
  }
  for(const [id,h,p] of map.blocks){
   const index=map.towers.findIndex(t=>t.osm===id)
