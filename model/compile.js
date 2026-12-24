@@ -1,5 +1,5 @@
 import * as T from 'three'
-export function compile(map){
+export function compile(map,site){
  const {sin,cos,PI,hypot}=Math
  const pos=[],uv=[],kind=[],indices=[],evidence=[]
  let source=0
@@ -60,7 +60,7 @@ export function compile(map){
  }
  const [a,b,c,d]=map.plan.transform,at=([u,v])=>[u*a-v*b+c,u*b+v*a+d]
  // Plan classes are a schematic map layer. No inferred podium heights.
- fill(map.plan.outline.map(at),.33,16)
+ fill(site.outline.map(at),.33,16)
  for(const [u,v,r] of map.plan.beds)fill([[u,v],[r,v],[r,v+2],[u,v+2]].map(at),.53,8)
  source=2
  for(const [,p] of map.context)print(p,13)

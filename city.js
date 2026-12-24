@@ -1,3 +1,4 @@
+import {siteTexture} from './site'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {samples} from './facades'
@@ -9,7 +10,7 @@ export async function city(scene,map,uni){
  const ground=new T.DataTexture(map.reflectance,401,401,T.RGBAFormat)
  ground.magFilter=ground.minFilter=T.LinearFilter;ground.needsUpdate=true
  uni.baseMap={value:ground}
- const {scene:asset}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('./atlas.glb')
+ const [{scene:asset}]=await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('./atlas.glb'),siteTexture(map,uni)])
  const geo=asset.children[0].geometry
  geo.setAttribute('kind',geo.attributes._kind)
  geo.setAttribute('source',geo.attributes._source)
@@ -19,7 +20,7 @@ export async function city(scene,map,uni){
  void main(){P=position;U=uv;K=kind;S=source;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
  `,fragmentShader:`
  varying vec3 P; varying vec2 U; varying float K,S;
- uniform float night,day,evidence; uniform sampler2D veg,baseMap;
+ uniform float night,day,evidence; uniform sampler2D veg,baseMap,site; uniform vec4 registration;
  ${samples}
  float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
  void main(){
@@ -64,6 +65,20 @@ export async function city(scene,map,uni){
   if(k==10)c=vec3(.59,.55,.49);
   if(k==12)c=vec3(.08,.27,.23)+light*.26+fract(P.y/5.6)*.11+step(.89,fract(U.x*.7))*.16;
   c*=k==12?.9:ambient;
+ }
+ if(k==7||k==8||k==9||k==10||k==16){
+  vec2 q=P.xz-registration.zw;
+  vec2 ab=registration.xy;
+  vec2 xy=vec2(dot(q,ab),dot(q,vec2(-ab.y,ab.x)))/dot(ab,ab);
+  vec2 coord=xy/vec2(1920.,1014.);
+  if(all(greaterThanEqual(coord,vec2(0.)))&&all(lessThan(coord,vec2(1.)))){
+   int zone=int(texture2D(site,coord).r*255.+.5);
+   float noise=hash(floor(P.xz*1.7))-.5;
+   if(zone==2)c=mix(vec3(.29,.42,.18)+noise*.065,vec3(.25,.85,.39),evidence)*ambient;
+   if(zone==3)c=vec3(.86,.82,.72)*ambient;
+   if(zone==4)c=(vec3(.25,.27,.30)+noise*.026)*ambient;
+   if(zone==5)c=vec3(.67,.66,.61)*ambient;
+  }
  }
  if(S<.5&&P.y<65.&&length(P.xz)<540.){
   vec2 a=vec2(.92,.392);

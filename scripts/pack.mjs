@@ -9,7 +9,7 @@ const map=await loadMap(async(name,Type)=>{
  const data=await readFile('public/'+name)
  return Type?new Type(data.buffer.slice(data.byteOffset,data.byteOffset+data.length)):JSON.parse(data)
 })
-const {pos,uv,kind,evidence,tower,indices}=compile(map)
+const {pos,uv,kind,evidence,tower,indices}=compile(map,JSON.parse(await readFile('model/site.json')))
 const doc=new Document(),buffer=doc.createBuffer(),primitive=doc.createPrimitive()
 function array(type,data){return doc.createAccessor().setType(type).setArray(data).setBuffer(buffer)}
 const attributes={
