@@ -1,0 +1,33 @@
+import data from './model/register.json'
+const $=id=>document.getElementById(id)
+function link(title,href){
+ const a=document.createElement('a')
+ a.textContent=title+' ↗';a.href=href;a.target='_blank';a.rel='noopener'
+ return a
+}
+export function records(towers){
+ const {sources}=data
+ const panel=$('record')
+ const nav=$('recordLinks')
+ let current
+ $('recordButton').onclick=()=>{
+  const t=current,d=data.towers[t.osm]
+  $('recordTitle').textContent=t.name
+  $('recordHeight').textContent=t.h.toLocaleString('tr-TR')+' m'
+  $('recordDescription').textContent=d.profile||('Ada/parsel '+d.parcel+' · '+d.total+' kat. '+d.basements+' bodrum, zemin, '+d.podium+' podyum ve '+d.upper+' kule katı. Yapı kullanma izni '+d.certificate+'.')
+  $('recordCheck').textContent=d.check
+  nav.replaceChildren(link('Kule sınırı · OSM '+t.osm,'https://www.openstreetmap.org/way/'+t.osm),link('İFM · Bloklar',sources.ifm),link('Yükseklik · Skyscraper Center','https://www.skyscrapercenter.com/building/'+t.link))
+  if(d.parcel)nav.append(link('Halk GYO · Kat dağılımı, s. 10',sources.halk2026+'#page=10'),link('Kullanma izni, s. 22',sources.halk2026+'#page=22'),link('Tip kat planı, PDF s. '+d.planPage,sources.halk2022+'#page='+d.planPage))
+  panel.showModal()
+ }
+ for(const [key,n] of data.offices){
+  const dt=document.createElement('dt'),dd=document.createElement('dd')
+  dt.textContent=key;dd.textContent=n
+  $('otherBlocks').append(dt,dd)
+ }
+ $('otherSource').href=sources.ifm
+ return i=>{
+  current=towers[i-1]
+  $('recordButton').hidden=!current
+ }
+}

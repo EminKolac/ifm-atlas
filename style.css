@@ -83,3 +83,12 @@ body:has(#evidence[aria-pressed=true]) #picture{display:none}
 #street .hint{bottom:41px;font-size:12px;text-align:center;line-height:1.6;padding:6px 24px;white-space:nowrap}
 @media(max-width:900px){.walking header{display:none}}
 @media(max-height:670px){aside{gap:4px}aside button{height:34px;width:34px}}
+#recordButton{display:inline-flex;pointer-events:auto;font-size:12px;height:auto;width:auto;color:#ffe2af;margin-left:16px;text-decoration:underline;text-underline-offset:3px}
+#recordButton[hidden]{display:none}
+#record,#about{max-height:85dvh;overflow:auto}
+#recordHeight,#recordLinks a,#otherSource{color:#ffe2af}
+#recordLinks{display:grid;gap:5px;font-size:14px}
+#recordCheck{border-left:2px solid #ffe2af;padding-left:12px}
+#about details{margin-top:14px}#about summary{cursor:pointer}
+#otherBlocks{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+#otherBlocks dd{margin:0}

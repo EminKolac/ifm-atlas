@@ -1,3 +1,4 @@
+import {records} from './register'
 import {canopy} from './canopy'
 import {walking} from './walk'
 import {loadMap} from './terrain'
@@ -38,6 +39,8 @@ async function start(){
  })))
  const map=await loadMap()
  const [{pick:pickTower,geometry}]=await Promise.all([city(scene,map,uni),materials(uni),canopy(scene,map,uni)])
+ const setRecord=records(map.towers)
+ document.getElementById('recordButton').addEventListener('click',()=>tour(false))
  const sites=map.towers.map(t=>[t.short,t.x,t.z,t.h,t.name,t.h.toLocaleString('tr-TR')+' m',t.note])
  const credit=(key,anchor)=>{
   const [author,file,date]=map.photos[key]
@@ -168,6 +171,7 @@ async function start(){
   $('h1').textContent=titles[index]
   $('#eyebrow').textContent=s?s[5]:(documentary?'İstanbul · Batı görünümü':'3B görselleştirme · İstanbul')
   $('#detail').textContent=s?s[6]:''
+  setRecord(index)
   $('#heightSource').hidden=!s
   if(s)$('#heightSource').href='https://www.skyscrapercenter.com/building/'+map.towers[index-1].link
   $('#picture img').src='./photos/'+(map.towers[index-1]?.photo||'west')+'.jpg'

@@ -70,6 +70,10 @@ for(const [width,height] of [[1280,800],[390,844]]){
   if(i)await p.click('#next')
   await p.locator('#scenePhoto img').evaluate(i=>i.decode())
   names.add(await p.textContent('h1'))
+  await p.click('#recordButton')
+  assert.equal(await p.textContent('#recordTitle'),await p.textContent('h1'))
+  assert.equal(await p.locator('#recordLinks a').count(),i===3||i===4?6:3)
+  await p.keyboard.press('Escape')
   assert.match(await p.getAttribute('#heightSource','href'),/skyscrapercenter/)
   if(!i)await shot('portrait')
  }
