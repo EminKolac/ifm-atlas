@@ -58,7 +58,7 @@ for(const [width,height] of [[1280,800],[390,844]]){
  await shot('plan')
  await p.click('#plan')
  await p.click('#compare')
- for(let angle of ['west','north','south','ziraat','vakif','east','vakif26']){
+ for(let angle of ['west','north','south','ziraat','vakif','east','vakif26','dogu']){
   await p.selectOption('#angle',angle)
   await p.locator('#reference').evaluate(i=>i.decode())
   await p.waitForTimeout(250)
@@ -158,6 +158,14 @@ for(const [width,height] of [[1280,800],[390,844]]){
  assert.equal(await p.locator('#walkPlace option:checked').textContent(),'Orta geçit')
  await p.keyboard.press('Escape')
  assert(!await p.isVisible('#street'))
+ await p.goto(new URL('?way=922036226&compare=dogu',direct).href)
+ await p.waitForSelector('#match',{state:'visible'})
+ assert.equal(await p.inputValue('#angle'),'dogu')
+ await p.locator('#reference').evaluate(i=>i.decode())
+ assert.equal(await p.getAttribute('#reference','src'),'./photos/dogu.jpg')
+ await p.click('#leave')
+ await p.click('#compare')
+ assert.equal(await p.inputValue('#angle'),'dogu')
  assert.deepEqual(errors,[]);console.log(width,'OK')
  await p.close()
 }

@@ -1,4 +1,4 @@
-"""Fit the April 2026 portrait to seven visible roof tips only."""
+"""Fit the three VakıfBank views. Keep the historical cameras unchanged."""
 import json
 from pathlib import Path
 import numpy as np
@@ -32,3 +32,37 @@ errors=np.linalg.norm(fit.fun.reshape(-1,2),axis=1)
 print('Roof reprojection errors (px)',errors.round(1))
 cam=dict(camera=fit.x.tolist(),size=[720,1440],xyz=P.tolist(),marks=marks.tolist(),errors=errors.round(2).tolist())
 Path('public/vakif26.json').write_text(json.dumps(dict(vakif26=cam))+'\n')
+
+# Use the antenna as an eighth landmark in the wider views. Fit roll with
+# upright lines on neighbouring facades, outside the two tested towers.
+Q=np.vstack((P,[142.7,353.9,-106.3]))
+def wider(height,points,lines):
+    def errors(params):
+        x,y,z,az,t,f,s,roll=params
+        p=Q-[x,y,z]
+        right=np.array([np.cos(az),0,-np.sin(az)])
+        view=np.array([-np.sin(az)*np.cos(t),np.sin(t),-np.cos(az)*np.cos(t)])
+        up=np.cross(right,view)
+        R=right*np.cos(roll)+up*np.sin(roll)
+        U=up*np.cos(roll)-right*np.sin(roll)
+        xy=np.column_stack([p@R,-p@U])*f/(p@view[:,None])+[480,height/2+s]
+        e=(xy-points).ravel().tolist()
+        for i,j,l,m in lines:
+            # Projected world vertical through (i,j), sampled at row m.
+            dx=f*R[1]-(i-480)*view[1]
+            dy=-f*U[1]-(j-height/2-s)*view[1]
+            e.append(i+(m-j)*dx/dy-l)
+        return e
+    fit=least_squares(errors,[36,3,423,-.392,.27,1800,0,-.05],
+        bounds=([-500,1,175,-1.1,0,600,-550,-.2],[157,20,1000,.5,.8,8000,550,.2]))
+    assert fit.success
+    return dict(camera=fit.x.tolist(),size=[960,height],xyz=Q.tolist(),marks=points,
+                errors=np.linalg.norm(fit.fun[:16].reshape(-1,2),axis=1).round(2).tolist(),
+                lines=lines,lineErrors=fit.fun[16:].round(2).tolist())
+
+views=dict(
+    vakif=wider(1280,[[629,157],[579,92],[456,75],[345,119],[320,193],[686,619],[787,623],[150,164]],
+                 [[20,580,12,940],[847,570,905,1020],[287,717,293,878]]),
+    dogu=wider(1379,[[630,338],[596,273],[505,246],[421,277],[400,342],[638,697],[712,710],[306,408]],
+                [[145,600,127,706],[767,595,779,938]]))
+Path('public/vakif-views.json').write_text(json.dumps(views)+'\n')

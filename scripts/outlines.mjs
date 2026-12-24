@@ -6,7 +6,8 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 const json=async path=>JSON.parse(await readFile(path))
 const glb=await readFile(process.argv[2]||'public/atlas.glb')
 const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
-const towers=await json('public/towers.json'),rows=await json(process.argv.includes('--north-blocks')?'model/north-edges.json':process.argv.includes('--vakif26')?'model/vakif26.json':process.env.EAST==='yes'?'model/east.json':'model/outlines.json')
+const towers=await json('public/towers.json'),rows=await json(process.argv.includes('--vakif-views')?'model/vakif-views.json':process.argv.includes('--north-blocks')?'model/north-edges.json':process.argv.includes('--vakif26')?'model/vakif26.json':process.env.EAST==='yes'?'model/east.json':'model/outlines.json')
+if(process.argv.includes('--vakif-views'))rows.vakif=(await json('model/outlines.json')).vakif
 if(process.argv.includes('--north-blocks'))towers.push(...await json('public/offices.json'))
 const external=process.env.COMPARE_REFERENCE==='yes'
 const geo=external?(await import('./reference.mjs')).reference(scene,towers,(await json('public/map.json')).blocks,Number(process.env.REFERENCE_Y||0),Number(process.env.SKIP_TOWER??-1)):scene.children[0].geometry
@@ -24,15 +25,16 @@ if(!external&&process.env.ATLAS_FACES){
 }
 const all=[]
 for(const [key,marks] of Object.entries(rows)){
- const {size:[w,h],camera:[x,y,z,az,t,f,s]}=cameras[key]
+ const {size:[w,h],camera:[x,y,z,az,t,f,s,roll=0]}=cameras[key]
  const X=new Float64Array(p.count),Y=new Float64Array(p.count)
  for(let i=0;i<p.count;i++){
   if(!ids.getX(i))continue
   const u=p.getX(i)-x,v=p.getY(i)-y,r=p.getZ(i)-z
   const a=u*Math.sin(az)+r*Math.cos(az)
   const d=v*Math.sin(t)-a*Math.cos(t)
-  X[i]=w/2+f*(u*Math.cos(az)-r*Math.sin(az))/d
-  Y[i]=h/2+s-f*(v*Math.cos(t)+a*Math.sin(t))/d
+  const L=u*Math.cos(az)-r*Math.sin(az),V=v*Math.cos(t)+a*Math.sin(t)
+  X[i]=w/2+f*(L*Math.cos(roll)+V*Math.sin(roll))/d
+  Y[i]=h/2+s-f*(V*Math.cos(roll)-L*Math.sin(roll))/d
  }
  for(const [tower,row,left,right] of marks){
   let min=Infinity,max=-Infinity

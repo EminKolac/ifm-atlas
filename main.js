@@ -1,3 +1,4 @@
+import {alignPhoto} from './photo-camera'
 import {decks,deckAt,section} from './model/bridges'
 import {records} from './register'
 import {canopy} from './canopy'
@@ -314,29 +315,25 @@ async function start(){
    if(deck)inspectBridge(deck)
   }else if(hit>=0)select(hit+1)
  }
- const cams=Object.assign({},...await Promise.all(['cameras','east','vakif26'].map(async name=>(await fetch('./'+name+'.json')).json())))
+ const cams=Object.assign({},...await Promise.all(['cameras','east','vakif26','vakif-views'].map(async name=>(await fetch('./'+name+'.json')).json())))
  let compare=false
  const photoCam=new T.PerspectiveCamera(38,1,1,9000)
  function match(){
-  const key=$('#angle').value,{size:[w,h],camera:[x,y,z,a,t,f,shift]}=cams[key]
+  const key=$('#angle').value,{size:[w,h]}=cams[key]
   credit(key,$("#credit"))
   const scale=Math.min((innerWidth-24)/w,(innerHeight-162)/h)
   Object.assign($('#match').style,{width:w*scale+'px',height:h*scale+'px'})
   $('#reference').src='./photos/'+key+'.jpg'
-  photoCam.position.set(x,y,z)
-  photoCam.lookAt(x-Math.sin(a)*Math.cos(t),y+Math.sin(t),z-Math.cos(a)*Math.cos(t))
-  photoCam.fov=2*Math.atan(h/(2*f))*180/Math.PI
-  photoCam.setViewOffset(w,h,0,-shift,w,h)
-  photoCam.updateProjectionMatrix()
+  alignPhoto(photoCam,cams[key])
   invalidate()
  }
  $('#angle').onchange=match
  $('#slider').oninput=e=>$('#match').style.setProperty('--split',e.target.value+'%')
- function toggleCompare(on){
+ function toggleCompare(on,initial){
   compare=on;motion=null;tour(false);controls.enabled=!on&&!planMode&&!documentary
   document.body.classList.toggle('compare',on)
   if(on){
-   $('#angle').value=map.towers[index-1]?.camera||'south'
+   $('#angle').value=initial||map.towers[index-1]?.camera||'south'
    if(uni.evidence.value)$('#evidence').click()
    match()
   }
@@ -364,6 +361,10 @@ async function start(){
  if(!params.has('way')&&!params.has('photo')&&Number.isInteger(startAt)&&startAt>0&&startAt<=$('#walkPlace').length){
   $('#walkPlace').selectedIndex=startAt-1
   $('#walk').click()
+ }
+ const angle=params.get('compare')
+ if(!walk.active&&!deck&&!documentary&&!$('#compare').hidden&&[...$('#angle').options].some(o=>o.value===angle)){
+  toggleCompare(true,angle)
  }
  $('#loading').hidden=true
 }

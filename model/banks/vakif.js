@@ -17,7 +17,17 @@ export const joints=[
  [247,297,327,351,404,429,530,553,583,610,639,665,691,721,746,778,801,833,860,892,922,950,983,1014],
  [645,667,689,711,729,755,778,800,823,845,867,903,938,960,983,1007,1030]
 ]
-export function vakif({p,h,index,x,z,plinth,transform},g){
+// Convert an image row to a fraction of the visible facade. Use the
+// vertical vanishing point, keeping both marked image endpoints fixed.
+// Assumes a vertical reference line. The envelope itself is tapered.
+export const braceRows=[[1168,873,595,334,89],[1177,900,625]]
+export function fraction(index,row,{size,camera}){
+ const [,,,,tilt,f,shift,roll]=camera
+ const vanishing=size[1]/2+shift-f*Math.cos(roll)/Math.tan(tilt)
+ const rows=braceRows[index-5],base=rows[0],top=rows.at(-1)
+ return (base-row)/(base-top)*(top-vanishing)/(row-vanishing)
+}
+export function vakif({p,h,index,x,z,plinth,transform,cameras},g){
  const {fill,surface,quad}=g
  const roof=index===6?relativeRoof(index,transform):null
  const [rx,rz]=[0,1].map(k=>(Math.max(...p.map(a=>a[k]))-Math.min(...p.map(a=>a[k])))/2)
@@ -43,8 +53,11 @@ export function vakif({p,h,index,x,z,plinth,transform},g){
  }
  // vakif.jpg and dogu.jpg. Diagonal members follow each changing
  // profile. Split at profile breaks so ribbons stay on the glass.
- const rows=index===5?[1168,873,595,334,89]:[1177,900,625]
- const marks=rows.map(y=>(rows[0]-y)/(rows[0]-rows.at(-1)))
+ // A single vertical line worsened the long tower's 2026 portrait.
+ // Retain its original row interpolation until the ridge is calibrated.
+ const rows=braceRows[index-5]
+ const heightAt=index===6?row=>fraction(index,row,cameras.vakif):row=>(rows[0]-row)/(rows[0]-rows.at(-1))
+ const marks=rows.map(heightAt)
  for(let n=1;n<marks.length;n++){
   const lo=marks[n-1],hi=marks[n]
   for(let l=1;l<levels.length;l++){
@@ -66,7 +79,7 @@ export function vakif({p,h,index,x,z,plinth,transform},g){
  // Follow the interpolated envelope rather than placing flat rectangular
  // strips across the recessed corners. Thickness and relief are for display.
  for(const row of joints[index-5]){
-  const t=(rows[0]-row)/(rows[0]-rows.at(-1))
+  const t=heightAt(row)
   const l=levels.findIndex(([y])=>y>=t)
   const [a,A]=levels[l-1],[b,B]=levels[l]
   const at=y=>section(A+(B-A)*(y-a)/(b-a)+.003,y)
