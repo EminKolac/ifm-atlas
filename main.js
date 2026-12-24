@@ -48,7 +48,9 @@ async function start(){
   if(motion){
    let t=Math.min(1,(performance.now()-motion.start)/motion.duration),f=t*t*(3-2*t)
    controls.target.lerpVectors(motion.from,motion.to,f)
-   cam.position.lerpVectors(motion.a,motion.b,f)
+   const a=motion.a,b=motion.b
+   const angle=Math.atan2(Math.sin(b.theta-a.theta),Math.cos(b.theta-a.theta))
+   cam.position.setFromSphericalCoords(T.MathUtils.lerp(a.radius,b.radius,f),T.MathUtils.lerp(a.phi,b.phi,f),a.theta+angle*f).add(controls.target)
    if(t===1)motion=null
    controls.update()
    if(motion)invalidate()
@@ -75,7 +77,7 @@ async function start(){
  function fly(to,b,instant=false){
   if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){
    motion=null;controls.target.copy(to);cam.position.copy(b);controls.update();invalidate()
-  }else{motion={start:performance.now(),duration:950,from:controls.target.clone(),to,a:cam.position.clone(),b};invalidate()}
+  }else{motion={start:performance.now(),duration:950,from:controls.target.clone(),to,a:new T.Spherical().setFromVector3(cam.position.clone().sub(controls.target)),b:new T.Spherical().setFromVector3(b.clone().sub(to))};invalidate()}
  }
  function select(i,automatic=false,instant=false){
   if(!automatic)tour(false)

@@ -1,5 +1,7 @@
 # İFM Atlas
 
+![İFM Atlas gün batımı panoraması](public/preview.jpg)
+
 [İstanbul Finans Merkezi’ni keşfet](https://eminkolac.github.io/ifm-atlas/)
 
 Kampüs panoramasından dört banka grubuna geçiş yapan bağımsız 3B mimari çalışma. Sürükleyerek dönün, tekerlek veya iki parmakla yaklaşın, etiketlerden bir kule seçin. Sağ ve sol oklar görünümler arasında gezinir. Esc panoramaya döner.
