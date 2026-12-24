@@ -17,6 +17,28 @@ for(const [width,height] of [[1280,800],[390,844]]){
  await p.waitForTimeout(700)
  const shot=async name=>p.screenshot({path:'/tmp/ifm-'+width+name+'.jpg',quality:88})
  await shot('')
+ await p.click('#plan')
+ await p.waitForTimeout(1200)
+ await p.mouse.click(width/2,height/2)
+ assert.match(await p.textContent('#readout'),/DSM/)
+ await shot('plan')
+ await p.click('#plan')
+ await p.click('#compare')
+ for(let angle of ['west','north','south','ziraat','vakif']){
+  await p.selectOption('#angle',angle)
+  await p.locator('#reference').evaluate(i=>i.decode())
+  await p.waitForTimeout(250)
+  await shot(angle)
+  if(width>720){
+   await p.locator('#slider').press('Home')
+   await p.locator('#match').screenshot({path:'/tmp/atlas2/'+angle+'.jpg'})
+   await p.locator('#slider').press('End')
+   await p.locator('#slider').press('Home')
+   await p.locator('#slider').evaluate(i=>{i.value=50;i.dispatchEvent(new Event('input'))})
+  }
+ }
+ await p.click('#leave')
+ await p.click('#evidence');await shot('data');await p.click('#evidence')
  await p.click('#next');await p.waitForTimeout(1150);await shot('tower')
  assert.equal(await p.textContent('h1'),'TCMB Kulesi')
  await p.click('#home');await p.waitForTimeout(1050);await p.click('[data-l=night]');await p.waitForTimeout(300);await shot('night')

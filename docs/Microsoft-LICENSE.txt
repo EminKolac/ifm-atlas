@@ -1,0 +1,6 @@
+Source: https://github.com/microsoft/GlobalMLBuildingFootprints
+The following notice applies to the Microsoft building data only.
+The upstream LICENSE file spells CDLA as CLDA. The upstream README
+links to https://cdla.dev/permissive-2-0/ (see CDLA-Permissive-2.0.txt).
+
+Data in this repository has been licensed by Microsoft under CLDA Permissive 2.0.
