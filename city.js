@@ -89,8 +89,9 @@ export async function city(scene,map,uni){
  }`})
  const mesh=new T.Mesh(geo,mat)
  scene.add(mesh)
- return ray=>{
+ return {geometry:geo,pick:ray=>{
   const hit=ray.intersectObject(mesh,false)[0]
   return hit?geo.attributes._tower.getX(hit.face.a)-1:-1
  }
+}
 }

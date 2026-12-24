@@ -1,11 +1,12 @@
+import {walking} from './walk'
 import {loadMap} from './terrain'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {createIcons,Sun,Sunset,Moon,Info,Plus,Minus,Maximize,Tags,ChevronLeft,ChevronRight,Play,Pause,X,House,ScanLine,Layers,MapPinned} from 'lucide'
+import {createIcons,Sun,Sunset,Moon,Info,Plus,Minus,Maximize,Tags,ChevronLeft,ChevronRight,Play,Pause,X,House,ScanLine,Layers,MapPinned,Footprints} from 'lucide'
 import {city} from './city'
 import {materials} from './facades'
 const $=s=>document.querySelector(s)
-const icons=()=>createIcons({icons:{Sun,Sunset,Moon,Info,Plus,Minus,Maximize,Tags,ChevronLeft,ChevronRight,Play,Pause,X,House,ScanLine,Layers,MapPinned}})
+const icons=()=>createIcons({icons:{Sun,Sunset,Moon,Info,Plus,Minus,Maximize,Tags,ChevronLeft,ChevronRight,Play,Pause,X,House,ScanLine,Layers,MapPinned,Footprints}})
 icons()
 for(const b of document.querySelectorAll('button'))b.title=b.ariaLabel
 $('#info').onclick=()=>$('#about').showModal()
@@ -35,7 +36,7 @@ async function start(){
  gl_FragColor=vec4(c,1.);}`
  })))
  const map=await loadMap()
- const [pickTower]=await Promise.all([city(scene,map,uni),materials(uni)])
+ const [{pick:pickTower,geometry}]=await Promise.all([city(scene,map,uni),materials(uni)])
  const sites=map.towers.map(t=>[t.short,t.x,t.z,t.h,t.name,t.h.toLocaleString('tr-TR')+' m',t.note])
  const credit=(key,anchor)=>{
   const [author,file,date]=map.photos[key]
@@ -64,6 +65,15 @@ async function start(){
  })
  let documentary=true
  let planMode=false,index=0,labels=true,motion,timer,frame,ratio=1,last=0,slow=0
+ const walk=walking(canvas,cam,geometry,invalidate,()=>{
+  walk.close();select(index,false,true)
+ })
+ $('#walk').onclick=()=>{
+  tour(false);motion=null
+  if(planMode)select(0,false,true)
+  if(uni.evidence.value)$('#evidence').click()
+  controls.enabled=false;walk.open()
+ }
  const mobile=()=>innerWidth<721
  const vector=(r,a,e)=>new T.Vector3().setFromSphericalCoords(r,Math.PI/2-e,a)
  function draw(){
@@ -92,6 +102,7 @@ async function start(){
    return
   }
   renderer.setViewport(0,0,innerWidth,innerHeight)
+  if(walk.active){walk.draw();renderer.render(scene,cam);return}
   if(planMode){
    const aspect=innerWidth/innerHeight,vertical=aspect<1
    const half=Math.max(vertical?635:330,(vertical?235:560)/aspect)*planZoom
@@ -209,7 +220,7 @@ async function start(){
  let down
  canvas.onpointerdown=e=>down=[e.clientX,e.clientY]
  canvas.onpointerup=e=>{
-  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
+  if(walk.active||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
   let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},planMode?planCam:cam)
   if(planMode){
    const p=new T.Vector3()
@@ -272,7 +283,7 @@ async function start(){
   $('#evidence').ariaPressed=String(!!uni.evidence.value)
   invalidate()
  }
- window.onkeydown=e=>{if(compare){if(e.key==='Escape')toggleCompare(false);return}if(!document.querySelector('dialog[open]')){if(e.key==='ArrowRight')select(index+1);if(e.key==='ArrowLeft')select(index-1);if(e.key==='Escape')select(0)}}
+ window.onkeydown=e=>{if(walk.active)return walk.key(e);if(compare){if(e.key==='Escape')toggleCompare(false);return}if(!document.querySelector('dialog[open]')){if(e.key==='ArrowRight')select(index+1);if(e.key==='ArrowLeft')select(index-1);if(e.key==='Escape')select(0)}}
  window.onresize=()=>{
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
   ratio=Math.min(devicePixelRatio,1.65);renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);if(compare)match();invalidate()

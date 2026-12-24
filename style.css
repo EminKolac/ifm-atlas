@@ -71,3 +71,15 @@ body:has(#evidence[aria-pressed=true]) #picture{display:none}
  #scenePhoto.selected img{left:64%;top:50%!important;height:100%;width:auto;max-width:72%;object-fit:contain;transform:translate(-50%,-50%)}
 }
 #modes button{transition:none}
+#street{display:none}
+.walking #street{display:block;position:fixed;inset:0;z-index:4;pointer-events:none}
+.walking :is(section,aside,.pin,#picture,#modes,#info){display:none}
+#street .glass{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%)}
+#street .row{top:var(--edge);padding:3px 4px 3px 18px}
+#street select{background:transparent;color:white;font:inherit;border:0;font-size:14px}
+#street .steps{bottom:105px;display:flex;padding:3px;touch-action:none;user-select:none}
+#street button{touch-action:none;font-size:22px}
+#street button:active{background:#fff3}
+#street .hint{bottom:41px;font-size:12px;text-align:center;line-height:1.6;padding:6px 24px;white-space:nowrap}
+@media(max-width:900px){.walking header{display:none}}
+@media(max-height:670px){aside{gap:4px}aside button{height:34px;width:34px}}
